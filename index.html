@@ -3,1490 +3,2960 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>A Little Comic Strip Adventure 🐾</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Happy Birthday Alexandra! 🐾 — A Sunday Comic Surprise</title>
   <style>
     :root {
-      --cream: #FFF9EC;
-      --ink: #1E1E1E;
-      --red: #D93829;
-      --yellow: #F6C945;
-      --sky: #8ECAE6;
-      --blush: #F4978E;
-      --mint: #84C7A6;
-      --night-top: #132238;
-      --night-bot: #263B59;
+      --ink: #1F1B18;
+      --cream: #FFF8E7;
+      --paper: #FFFDF6;
+      --sky: #BCE3FA;
+      --sky-light: #E2F3FD;
+      --red: #D6382E;
+      --red-dark: #9B1C1C;
+      --yellow: #FFD54F;
+      --pill-yellow: #FFE082;
+      --mint: #8AD19A;
+      --coral: #FFAB91;
+      --blue-word: #90CAF9;
+      --grass: #74C69D;
+      --night-top: #0D1530;
+      --night-bot: #1E2E5C;
+      --font-comic: 'Impact', 'Arial Black', 'Trebuchet MS', sans-serif;
+      --font-body: 'Comic Sans MS', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
       margin: 0;
       padding: 0;
-      font-family: 'Fredoka', system-ui, sans-serif;
-      background-color: var(--cream);
+      min-height: 100vh;
+      font-family: var(--font-body);
       color: var(--ink);
+      background: linear-gradient(180deg, var(--sky) 0%, var(--sky-light) 46%, var(--cream) 100%);
+      background-attachment: fixed;
       overflow-x: hidden;
-      transition: background 0.9s ease, color 0.5s ease;
-      background-image: radial-gradient(rgba(30, 30, 30, 0.06) 1px, transparent 1px);
-      background-size: 18px 18px;
+      transition: background 0.6s ease, color 0.4s ease;
     }
 
-    body.night-mode {
-      background: linear-gradient(180deg, var(--night-top) 0%, var(--night-bot) 100%);
-      color: #FFF9EC;
-      background-image: none;
+    /* Subtle comic halftone pattern on Stages 1-3 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: radial-gradient(rgba(31, 27, 24, 0.055) 1.25px, transparent 1.25px);
+      background-size: 16px 16px;
+      transition: opacity 0.4s ease;
     }
 
-    .font-comic { font-family: 'Bangers', cursive; letter-spacing: 0.06em; }
-    .font-hand { font-family: 'Patrick Hand', cursive; }
-
-    /* Comic Panel Styling */
-    .comic-panel {
-      background: #FFFFFF;
-      border: 3.5px solid var(--ink);
-      border-radius: 1.25rem;
-      box-shadow: 6px 6px 0px var(--ink);
+    body.finale-mode {
+      background: linear-gradient(180deg, var(--night-top) 0%, #152248 52%, var(--night-bot) 100%);
+      color: var(--cream);
     }
 
-    .comic-panel-soft {
+    body.finale-mode::before {
+      opacity: 0;
+    }
+
+    /* ================= SHARED COMIC PRIMITIVES ================= */
+    .comic-title {
+      font-family: var(--font-comic);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.08;
+      margin: 0;
+    }
+
+    .comic-card {
       background: var(--cream);
+      color: var(--ink);
       border: 3px solid var(--ink);
-      border-radius: 1rem;
-      box-shadow: 4px 4px 0px var(--ink);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--ink);
     }
 
     .comic-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      background: var(--yellow);
       border: 3px solid var(--ink);
       border-radius: 9999px;
-      box-shadow: 4px 4px 0px var(--ink);
-      font-weight: 700;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 0.65rem 1.35rem;
       cursor: pointer;
       user-select: none;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
     }
 
     .comic-btn:hover {
       transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0px var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
     }
 
     .comic-btn:active {
       transform: translate(3px, 3px);
-      box-shadow: 1px 1px 0px var(--ink);
+      box-shadow: 1px 1px 0 var(--ink);
     }
 
-    /* Speech Bubble */
+    .comic-btn:focus-visible {
+      outline: 3px dashed var(--yellow);
+      outline-offset: 3px;
+    }
+
+    .comic-btn.btn-red {
+      background: var(--red);
+      color: var(--cream);
+    }
+
+    .comic-btn.btn-mint {
+      background: var(--mint);
+      color: var(--ink);
+    }
+
+    .comic-btn.btn-cream {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .comic-btn.btn-sm {
+      font-size: 0.85rem;
+      padding: 0.42rem 0.9rem;
+      border-width: 2.5px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* Always-readable high-contrast yellow hint pill */
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background: var(--pill-yellow);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 0.32rem 0.95rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    /* Speech Bubbles */
     .speech-bubble {
       position: relative;
       background: #FFFFFF;
+      color: var(--ink);
       border: 3px solid var(--ink);
-      border-radius: 1.5rem;
-      box-shadow: 5px 5px 0px rgba(30, 30, 30, 0.9);
+      border-radius: 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 0.55rem 0.95rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.28;
+      text-align: center;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 290px;
     }
+
     .speech-bubble::after {
       content: '';
       position: absolute;
-      bottom: -18px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 18px 14px 0;
-      border-style: solid;
-      border-color: var(--ink) transparent transparent transparent;
-    }
-    .speech-bubble::before {
-      content: '';
-      position: absolute;
-      bottom: -12px;
+      bottom: -14px;
       left: 50%;
       transform: translateX(-50%);
       border-width: 14px 10px 0;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 7px 0;
       border-style: solid;
       border-color: #FFFFFF transparent transparent transparent;
       z-index: 2;
     }
 
-    /* Animations */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-    @keyframes driftCloud {
-      0% { transform: translateX(-15px); }
-      50% { transform: translateX(15px); }
-      100% { transform: translateX(-15px); }
-    }
-    @keyframes noteFloat {
-      0% { opacity: 0; transform: translate(0, 10px) rotate(-10deg); }
-      25% { opacity: 1; }
-      100% { opacity: 0; transform: translate(12px, -36px) rotate(12deg); }
-    }
-    @keyframes happyDance {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      25% { transform: translateY(-14px) rotate(4deg); }
-      50% { transform: translateY(-2px) rotate(-2deg); }
-      75% { transform: translateY(-12px) rotate(-5deg); }
-    }
-    @keyframes birdHop {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.35; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.25); }
-    }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.65) translateY(18px); }
-      70% { transform: scale(1.05) translateY(-4px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes pulseHint {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(246, 201, 69, 0.9); }
-      50% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(246, 201, 69, 0); }
-    }
-    @keyframes glowText {
-      0%, 100% { text-shadow: 4px 4px 0 #1E1E1E, 0 0 18px rgba(246, 201, 69, 0.7); }
-      50% { text-shadow: 4px 4px 0 #1E1E1E, 0 0 32px rgba(244, 151, 142, 0.95); }
-    }
-
-    .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
-    .animate-cloud { animation: driftCloud 8s ease-in-out infinite; }
-    .animate-note-1 { animation: noteFloat 3s ease-in-out infinite; }
-    .animate-note-2 { animation: noteFloat 3.4s ease-in-out infinite 1.1s; }
-    .animate-dance { animation: happyDance 0.9s ease-in-out infinite; transform-origin: center bottom; }
-    .animate-bird-hop { animation: birdHop 0.65s ease-in-out infinite; transform-origin: center bottom; }
-    .animate-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-    .animate-pop { animation: popIn 0.55s cubic-bezier(.22,1,.36,1) both; }
-    .animate-hint { animation: pulseHint 1.1s ease-in-out infinite; background-color: #F6C945 !important; }
-    .animate-glow { animation: glowText 2.2s ease-in-out infinite; }
-
-    /* Stage visibility */
-    .stage {
-      display: none;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-    }
-    .stage.active {
-      display: flex;
-      opacity: 1;
-    }
-
-    /* Crossword Grid */
-    .puzzle-grid {
-      touch-action: none;
-      user-select: none;
-      display: grid;
-      grid-template-columns: repeat(11, minmax(0, 1fr));
-      gap: 4px;
-    }
-    .puzzle-cell {
-      aspect-ratio: 1 / 1;
+    /* ================= FLOATING TOP BAR (AUDIO + PROGRESS) ================= */
+    #topBar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    .top-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 5px 12px;
+      font-size: 0.78rem;
       font-weight: 700;
-      border: 2px solid var(--ink);
-      border-radius: 0.45rem;
-      background: #FFF9EC;
+    }
+
+    #musicToggleBtn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
       color: var(--ink);
       cursor: pointer;
-      transition: transform 0.1s ease, background-color 0.2s ease;
-      font-size: clamp(0.85rem, 2.8vw, 1.2rem);
     }
-    .puzzle-cell.selected {
-      background: #F6C945;
-      transform: scale(1.06);
-    }
-    .puzzle-cell.found-HAPPY { background: #F4978E; color: #1E1E1E; }
-    .puzzle-cell.found-BDAY { background: #F6C945; color: #1E1E1E; }
-    .puzzle-cell.found-ALEXANDRA { background: #8ECAE6; color: #1E1E1E; }
 
-    /* Game canvas */
+    .music-badge {
+      background: var(--pill-yellow);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 9999px;
+      padding: 1px 7px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .prog-paw {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* ================= STAGE ISOLATION ================= */
+    .stage {
+      display: none;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stage.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ================= DRIFTING CLOUDS (STAGES 1-3) ================= */
+    .cloud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    body.finale-mode .cloud-layer {
+      display: none;
+    }
+
+    .cloud {
+      position: absolute;
+      opacity: 0.88;
+      animation: driftCloud linear infinite;
+    }
+
+    @keyframes driftCloud {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(calc(100vw + 180px)); }
+    }
+
+    /* ================= STAGE 1: WELCOME & DOGHOUSE ================= */
+    #stage-welcome {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 68px 14px 42px;
+    }
+
+    .welcome-wrap {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .edition-badge {
+      background: var(--red);
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 4px 16px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .welcome-card {
+      width: 100%;
+      padding: 24px 20px 26px;
+      text-align: center;
+      background: linear-gradient(180deg, #E8F6FE 0%, var(--cream) 58%, #E6F6EC 100%);
+      position: relative;
+    }
+
+    .welcome-heading {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      color: var(--red);
+      text-shadow: 2.5px 2.5px 0 var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .welcome-copy {
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      font-weight: 700;
+      line-height: 1.38;
+      max-width: 560px;
+      margin: 0 auto 14px;
+      color: var(--ink);
+    }
+
+    .doghouse-scene {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .grass-strip {
+      width: 92%;
+      max-width: 650px;
+      height: 22px;
+      background: var(--grass);
+      border: 3px solid var(--ink);
+      border-radius: 9999px;
+      margin-top: -11px;
+      box-shadow: 4px 4px 0 var(--ink);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ================= CHARACTER ANIMATIONS ================= */
+    .hidden {
+      display: none !important;
+    }
+
+    .interactive-char {
+      cursor: pointer;
+    }
+
+    @keyframes snoopyWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-28deg) translateY(-4px); }
+      55% { transform: rotate(18deg) translateY(-5px); }
+      80% { transform: rotate(-22deg) translateY(-3px); }
+    }
+    .action-wave .s-arm-left {
+      transform-box: fill-box;
+      transform-origin: bottom right;
+      animation: snoopyWave 0.55s ease-in-out 2;
+    }
+
+    @keyframes snoopyLaugh {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-5px) rotate(-5deg); }
+      50% { transform: translateY(2px) rotate(5deg); }
+      75% { transform: translateY(-6px) rotate(-4deg); }
+    }
+    .action-laugh .s-body-wrap {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: snoopyLaugh 0.3s ease-in-out 4;
+    }
+
+    @keyframes snoopyFly {
+      0% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-28px) rotate(-8deg); }
+      60% { transform: translateY(-34px) rotate(6deg); }
+      85% { transform: translateY(-16px) rotate(-3deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    .action-fly .s-body-wrap {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: snoopyFly 1.45s ease-in-out 1;
+    }
+
+    @keyframes earFlap {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(-26deg) scaleY(0.6); }
+    }
+    .action-fly .s-ear-l, .action-dance .s-ear-l {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: earFlap 0.16s linear 8;
+    }
+    .action-fly .s-ear-r, .action-dance .s-ear-r {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: earFlap 0.16s linear 8 reverse;
+    }
+
+    @keyframes happyDance {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      25% { transform: translateY(-13px) rotate(5deg); }
+      50% { transform: translateY(-2px) rotate(-4deg); }
+      75% { transform: translateY(-10px) rotate(4deg); }
+    }
+    .action-dance .s-body-wrap {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: happyDance 0.42s ease-in-out 3;
+    }
+
+    @keyframes typewriterJitter {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2.5px); }
+      75% { transform: translateX(2.5px); }
+    }
+    .action-mystery .s-body-wrap {
+      animation: typewriterJitter 0.1s linear 9;
+    }
+
+    @keyframes birdWave {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-38deg) translateY(-3px); }
+    }
+    .bird-wave .b-wing {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: birdWave 0.22s ease-in-out 4;
+    }
+
+    @keyframes birdLoop {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(22px, -28px) rotate(-90deg); }
+      50% { transform: translate(0, -50px) rotate(-180deg); }
+      75% { transform: translate(-24px, -24px) rotate(-270deg); }
+      100% { transform: translate(0, 0) rotate(-360deg); }
+    }
+    .bird-fly .b-body-wrap {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: birdLoop 1.15s ease-in-out 1;
+    }
+
+    @keyframes birdLaugh {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-9px) rotate(-10deg); }
+      50% { transform: translateY(0) rotate(10deg); }
+      75% { transform: translateY(-7px) rotate(-8deg); }
+    }
+    .bird-laugh .b-body-wrap {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: birdLaugh 0.26s ease-in-out 4;
+    }
+
+    /* ================= STAGE 2: BRICK BREAKER GAME ================= */
+    #stage-game {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 68px 14px 40px;
+    }
+
+    .game-wrap {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .game-hud {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .game-canvas-card {
+      width: 100%;
+      padding: 10px;
+      position: relative;
+      background: var(--cream);
+    }
+
     #gameCanvas {
-      touch-action: none;
       display: block;
       width: 100%;
       height: auto;
-      border-radius: 1rem;
       border: 3px solid var(--ink);
-      background: linear-gradient(180deg, #8ECAE6 0%, #CBE9F6 68%, #95D5B2 68%, #74C69D 100%);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #BCE3FA 0%, #FFF8E7 78%, #74C69D 78%, #52B788 100%);
+      touch-action: none;
     }
 
-    /* Fireworks canvas */
+    #launchOverlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #postGameOverlay {
+      position: absolute;
+      inset: 12px;
+      background: rgba(255, 248, 231, 0.97);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    /* ================= STAGE 3: 10×10 WORD SEARCH GRID ================= */
+    #stage-puzzle {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 68px 12px 48px;
+      background: transparent;
+    }
+
+    .ws-panel {
+      max-width: 600px;
+      width: calc(100% - 20px);
+      margin: 18px auto;
+      padding: 22px 16px 32px;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 6px 6px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 15;
+      overflow: hidden;
+    }
+
+    .ws-grid-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 16px auto 14px;
+      position: relative;
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: clamp(3px, 1vw, 6px);
+      width: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .ws-cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      box-shadow: 0 2px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 3.3vw, 1.2rem);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+    }
+
+    .ws-cell:hover {
+      background: #FFF3CC;
+    }
+
+    .ws-cell.preview {
+      background: #FFF0B3;
+      transform: scale(0.95);
+      box-shadow: 0 1px 0 var(--ink);
+      border-color: var(--red);
+    }
+
+    .ws-cell.anchor {
+      background: #FFE082;
+      box-shadow: 0 0 0 2.5px var(--red);
+    }
+
+    .ws-cell.found-happy { background: #FFE082; }
+    .ws-cell.found-bday { background: #81D4FA; }
+    .ws-cell.found-alexandra { background: #FFAB91; }
+
+    /* Diagonal split gradient for intersecting found words */
+    .ws-cell.found-happy.found-alexandra {
+      background: linear-gradient(135deg, #FFE082 50%, #FFAB91 50%);
+    }
+    .ws-cell.found-bday.found-alexandra {
+      background: linear-gradient(135deg, #81D4FA 50%, #FFAB91 50%);
+    }
+    .ws-cell.found-happy.found-bday {
+      background: linear-gradient(135deg, #FFE082 50%, #81D4FA 50%);
+    }
+
+    @keyframes wsHintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 56, 46, 0.75); background: #FFF8E7; }
+      50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255, 213, 79, 0.9); background: #FFD54F; }
+    }
+
+    .ws-cell.hint-pulse {
+      animation: wsHintPulse 0.65s ease-in-out 4;
+      z-index: 5;
+    }
+
+    /* Confetti burst strictly inside Stage 3 panel */
+    .ws-burst {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      pointer-events: none;
+      z-index: 25;
+      animation: wsPop 0.65s ease-out forwards;
+    }
+
+    @keyframes wsPop {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+    }
+
+    .ws-progress-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 9999px;
+      padding: 4px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .ws-bank {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ws-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--cream);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 6px 14px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .ws-chip.found {
+      background: #D8F3DC;
+      text-decoration: line-through;
+      opacity: 0.82;
+    }
+
+    .ws-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .ws-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ws-toast {
+      min-height: 24px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--red);
+    }
+
+    .ws-complete-banner {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #FFE082;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= STAGE 4: FINALE, FIREWORKS & THEATRE ================= */
+    #stage-finale {
+      min-height: 100vh;
+      padding: 68px 14px 56px;
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* Dedicated Stage 4 Fireworks Canvas (STRICTLY hidden off Stage 4) */
     #fireworksCanvas {
+      display: none;
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
-      pointer-events: auto;
+      pointer-events: none;
+      z-index: 2;
     }
 
-    /* Modal */
+    body.finale-mode #fireworksCanvas {
+      display: block;
+    }
+
+    #volleyFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(circle at center, rgba(255, 213, 79, 0.38), rgba(214, 56, 46, 0.16), transparent 72%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #volleyFlash.flash {
+      opacity: 1;
+    }
+
+    /* Starfield & Crescent Moon */
+    #starField {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    body.finale-mode #starField {
+      display: block;
+    }
+
+    .star-dot {
+      position: absolute;
+      color: #FFF8E7;
+      animation: starTwinkle 2.8s ease-in-out infinite;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .crescent-moon {
+      position: fixed;
+      top: 72px;
+      right: 7%;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      box-shadow: -14px 8px 0 0 #FFE082;
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    body.finale-mode .crescent-moon {
+      display: block;
+    }
+
+    #volleyToast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      z-index: 110;
+      background: var(--pill-yellow);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 8px 22px;
+      font-family: var(--font-comic);
+      font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #volleyToast.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .finale-inner {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+    }
+
+    /* Quick Jump Bar */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(13, 21, 48, 0.82);
+      border: 2.5px solid var(--yellow);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .quick-nav a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .quick-nav a:hover {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .finale-hero {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .finale-headline {
+      font-size: clamp(2.4rem, 7.2vw, 4.4rem);
+      color: var(--yellow);
+      text-shadow: 4px 4px 0 var(--ink), 0 0 24px rgba(255, 213, 79, 0.45);
+    }
+
+    .finale-sub {
+      font-size: clamp(1rem, 2.8vw, 1.3rem);
+      color: var(--cream);
+      max-width: 580px;
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .duo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 6px;
+    }
+
+    .char-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-heading {
+      font-size: clamp(1.85rem, 5vw, 2.7rem);
+      color: var(--yellow);
+      text-shadow: 3px 3px 0 var(--ink);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    /* ================= SNOOPY THEATRE (ZERO OVERLAP, CLEAN CONTROLS) ================= */
+    .theatre-section {
+      width: 100%;
+      scroll-margin-top: 76px;
+    }
+
+    .theatre-frame {
+      background: #8B1515;
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 18px 16px 20px;
+      width: 100%;
+    }
+
+    .marquee-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 6px;
+    }
+
+    .marquee-bulb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 2px solid var(--ink);
+      flex-shrink: 0;
+      animation: bulbPulse 1.5s ease-in-out infinite;
+    }
+
+    .marquee-bulb:nth-child(even) {
+      animation-delay: 0.75s;
+    }
+
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.45; box-shadow: 0 0 2px var(--yellow); }
+      50% { opacity: 1; box-shadow: 0 0 10px 2px var(--yellow); }
+    }
+
+    /* Stage container strictly wraps iframe + curtains ONLY */
+    .theatre-screen-outer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .side-arrow {
+      display: none;
+    }
+
+    @media (min-width: 780px) {
+      .side-arrow {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+    }
+
+    .theatre-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 740px;
+      aspect-ratio: 831 / 623;
+      background: #0D0A0A;
+      border: 4px solid var(--ink);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    #youtubeContainer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #000000;
+    }
+
+    #youtubeContainer iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Scalloped red valance along top edge */
+    .curtain-valance {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      z-index: 5;
+      pointer-events: none;
+      background: repeating-linear-gradient(90deg, #C1121F 0px, #C1121F 22px, #9B1C1C 22px, #9B1C1C 44px);
+      border-bottom: 3px solid var(--ink);
+      transition: transform 0.5s ease;
+    }
+
+    /* When curtains are open, tuck valance up so nothing overlaps YouTube UI */
+    .theatre-stage-box.open .curtain-valance {
+      transform: translateY(-100%);
+    }
+
+    .curtain-panel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.5%;
+      z-index: 4;
+      background: repeating-linear-gradient(90deg, #C1121F 0px, #C1121F 18px, #8F0E18 18px, #8F0E18 32px, #D6382E 32px, #D6382E 44px);
+      border-color: var(--ink);
+      border-style: solid;
+      transition: transform 0.8s cubic-bezier(0.7, 0.02, 0.28, 1);
+      cursor: pointer;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-width: 0 3px 0 0;
+      transform: translateX(0);
+    }
+
+    .curtain-right {
+      right: 0;
+      border-width: 0 0 0 3px;
+      transform: translateX(0);
+    }
+
+    .theatre-stage-box.open .curtain-left {
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+
+    .theatre-stage-box.open .curtain-right {
+      transform: translateX(100%);
+      pointer-events: none;
+    }
+
+    .curtain-tassel {
+      position: absolute;
+      top: 52%;
+      width: 16px;
+      height: 40px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #FFD54F 0%, #D99526 100%);
+      border: 2.5px solid var(--ink);
+    }
+    .curtain-left .curtain-tassel { right: 8px; }
+    .curtain-right .curtain-tassel { left: 8px; }
+
+    .curtain-marquee-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .theatre-stage-box.open .curtain-marquee-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Clean Control Bar strictly BELOW the video screen */
+    .theatre-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .reel-strip {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .reel-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.18s ease;
+    }
+
+    .reel-btn.active {
+      background: var(--yellow);
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .theatre-tip {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--ink);
+      background: var(--pill-yellow);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ================= GIFTS SHELF ================= */
+    .gifts-section {
+      width: 100%;
+      scroll-margin-top: 76px;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .gifts-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .gift-card {
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-4px) rotate(-1deg);
+    }
+
+    .gift-card.opened {
+      background: #FFF0C4;
+      border-color: var(--red);
+    }
+
+    /* ================= LETTER CARD ================= */
+    .letter-section {
+      width: 100%;
+      max-width: 660px;
+      scroll-margin-top: 76px;
+    }
+
+    .letter-paper {
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(180deg, transparent, transparent 27px, rgba(31, 27, 24, 0.11) 28px);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 28px 24px;
+      position: relative;
+      font-size: clamp(1rem, 2.7vw, 1.18rem);
+      font-weight: 700;
+      line-height: 28px;
+      white-space: pre-line;
+    }
+
+    .letter-seal {
+      position: absolute;
+      top: -16px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      background: var(--red);
+      color: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* ================= MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(19, 34, 56, 0.72);
+      background: rgba(13, 21, 48, 0.78);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 100;
-      padding: 1rem;
+      padding: 16px;
+      z-index: 200;
     }
-    .modal-backdrop.open { display: flex; }
 
-    /* Gift Card */
-    .gift-card {
-      background: #FFF9EC;
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 420px;
+      width: 100%;
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--yellow);
       color: var(--ink);
-      border: 3px solid var(--ink);
-      border-radius: 1rem;
-      box-shadow: 4px 4px 0px #0E1726;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      border: 2.5px solid var(--ink);
+      font-weight: 800;
       cursor: pointer;
     }
-    .gift-card:hover {
-      transform: translateY(-4px) rotate(-1deg);
-      box-shadow: 6px 7px 0px #0E1726;
-    }
-    .gift-card.opened {
-      background: #FFF3D1;
-      border-color: #D93829;
+
+    .finale-footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: rgba(255, 248, 231, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+  <!-- BACKGROUND AUDIO (upload snoopy-bg.mp3 alongside index.html on GitHub Pages) -->
+  <audio id="bgMusic" src="./snoopy-bg.mp3" loop preload="auto"></audio>
 
-  <!-- TOP BAR: Paw-Print Progress + Sound Toggle -->
-  <header class="w-full max-w-4xl mx-auto px-4 pt-3 pb-1 flex items-center justify-between relative z-30">
-    <div id="pawProgress" class="flex items-center gap-2 bg-white/90 text-[#1E1E1E] border-2 border-[#1E1E1E] rounded-full px-3 py-1 shadow-[3px_3px_0_#1E1E1E]" aria-label="Progress">
-      <span class="text-xs font-bold uppercase tracking-wider mr-1 hidden sm:inline">Strip</span>
-      <span class="paw-step text-base opacity-100 scale-110 transition-all" data-step="1" title="Welcome">🐾</span>
-      <span class="w-3 h-0.5 bg-[#1E1E1E]/30 rounded"></span>
-      <span class="paw-step text-base opacity-30 transition-all" data-step="2" title="Beagle Bounce">🐾</span>
-      <span class="w-3 h-0.5 bg-[#1E1E1E]/30 rounded"></span>
-      <span class="paw-step text-base opacity-30 transition-all" data-step="3" title="Puzzle">🐾</span>
-      <span class="w-3 h-0.5 bg-[#1E1E1E]/30 rounded"></span>
-      <span class="paw-step text-base opacity-30 transition-all" data-step="4" title="Celebration">🐾</span>
+  <!-- TOP FLOATING BAR: Progress (left) + Audio Controller (right) -->
+  <header id="topBar">
+    <div id="topProgress" class="top-pill" aria-label="Comic stage progress">
+      <span class="prog-paw" data-s="1">🐾</span>
+      <span>·</span>
+      <span class="prog-paw" data-s="2" style="opacity:0.3">🐾</span>
+      <span>·</span>
+      <span class="prog-paw" data-s="3" style="opacity:0.3">🐾</span>
+      <span>·</span>
+      <span class="prog-paw" data-s="4" style="opacity:0.3">🎆</span>
     </div>
 
-    <button id="soundToggleBtn" class="comic-btn bg-[#F6C945] text-[#1E1E1E] px-3 py-1.5 text-sm flex items-center gap-1.5" aria-label="Toggle Sound">
-      <span id="soundIcon">🔇</span>
-      <span id="soundLabel" class="hidden sm:inline">Sound Off</span>
-    </button>
+    <div class="top-pill">
+      <button id="musicToggleBtn" type="button" aria-label="Toggle background music">
+        <span id="musicIcon">🔇</span>
+        <span id="musicText">Music: OFF</span>
+      </button>
+      <span id="musicSourceBadge" class="music-badge">Jazz Synth</span>
+    </div>
   </header>
 
-  <!-- ==================== STAGE 1: WELCOME ==================== -->
-  <main id="stage1" class="stage active flex-1 flex-col items-center justify-center px-4 py-6 max-w-3xl mx-auto w-full relative z-10">
-    <div class="mb-3 inline-flex items-center gap-2 bg-[#F4978E] text-[#1E1E1E] border-2 border-[#1E1E1E] rounded-full px-4 py-1 text-xs sm:text-sm font-bold shadow-[3px_3px_0_#1E1E1E]">
-      <span>★</span>
-      <span id="welcomeBadge">A Little Comic Strip Adventure • Made Just For You</span>
-      <span>★</span>
-    </div>
+  <!-- DRIFTING COMIC CLOUDS (Stages 1-3 only) -->
+  <div class="cloud-layer" aria-hidden="true">
+    <svg class="cloud" style="top:11%; width:130px; animation-duration:36s; animation-delay:-4s;" viewBox="0 0 120 60">
+      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    </svg>
+    <svg class="cloud" style="top:24%; width:105px; animation-duration:44s; animation-delay:-18s;" viewBox="0 0 120 60">
+      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    </svg>
+    <svg class="cloud" style="top:64%; width:140px; animation-duration:52s; animation-delay:-28s;" viewBox="0 0 120 60">
+      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    </svg>
+  </div>
 
-    <!-- Comic Strip Hero Panel -->
-    <div class="comic-panel w-full overflow-hidden bg-gradient-to-b from-[#8ECAE6] via-[#CBE9F6] to-[#95D5B2] relative p-4 sm:p-6">
-      <!-- Speech Bubble -->
-      <div class="speech-bubble max-w-lg mx-auto px-5 py-4 text-center mb-5 animate-pop">
-        <p id="welcomeText" class="font-hand text-xl sm:text-2xl font-bold leading-snug text-[#1E1E1E]">
-          Welcome human, you are here why? Find what is for you when you solve this game.
-        </p>
-      </div>
+  <!-- STAGE 4 ONLY: Starfield, Moon, Fireworks Canvas & Volley Flash -->
+  <div id="starField" aria-hidden="true"></div>
+  <div class="crescent-moon" aria-hidden="true"></div>
+  <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+  <div id="volleyFlash" aria-hidden="true"></div>
+  <div id="volleyToast" role="status">BOOM! Happy Birthday, Alexandra!!</div>
 
-      <!-- Easter egg bubble -->
-      <div id="eggBubble" class="hidden absolute top-28 right-4 sm:right-10 bg-[#F6C945] text-[#1E1E1E] border-2 border-[#1E1E1E] rounded-2xl px-3 py-1.5 font-hand text-sm sm:text-base font-bold shadow-[3px_3px_0_#1E1E1E] z-20 animate-pop">
-        Psst... there's cake ahead! 🎂
-      </div>
+  <!-- ==================== STAGE 1: WELCOME & DOGHOUSE SCENE ==================== -->
+  <main id="stage-welcome" class="stage active">
+    <div class="welcome-wrap">
+      <div class="edition-badge">★ Sunday Comic Birthday Edition ★</div>
 
-      <!-- Hand-drawn SVG Scene: Beagle on Red Doghouse -->
-      <div class="w-full max-w-md mx-auto relative">
-        <svg viewBox="0 0 420 250" class="w-full h-auto overflow-visible" aria-label="White beagle napping on a red doghouse">
-          <!-- Sun -->
-          <circle cx="355" cy="48" r="28" fill="#F6C945" stroke="#1E1E1E" stroke-width="3"/>
-          <g stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round">
-            <line x1="355" y1="10" x2="355" y2="18"/>
-            <line x1="355" y1="78" x2="355" y2="86"/>
-            <line x1="317" y1="48" x2="325" y2="48"/>
-            <line x1="385" y1="48" x2="393" y2="48"/>
-          </g>
+      <div class="comic-card welcome-card">
+        <h1 class="comic-title welcome-heading">Hey Alexandra! 🐾</h1>
+        <p id="welcomeMsgEl" class="welcome-copy"></p>
 
-          <!-- Clouds -->
-          <g class="animate-cloud" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5">
-            <path d="M40 58 Q40 42 58 42 Q66 28 84 36 Q102 28 110 44 Q124 44 124 58 Z"/>
-            <path d="M235 42 Q235 30 249 30 Q256 20 270 26 Q284 22 289 34 Q300 34 300 42 Z"/>
-          </g>
+        <!-- Classic Red Doghouse with Interactive Snoopy & Woodstock -->
+        <div class="doghouse-scene">
+          <div id="dhBubble" class="speech-bubble" style="margin-bottom: 10px;">
+            Zzz... huh? Tap Snoopy or Woodstock! 🐾
+          </div>
 
-          <!-- Floating Music Notes -->
-          <text x="155" y="68" font-size="22" class="animate-note-1" fill="#1E1E1E">♪</text>
-          <text x="245" y="62" font-size="18" class="animate-note-2" fill="#D93829">♫</text>
+          <svg viewBox="0 0 360 235" style="width:100%; max-width:360px; height:auto; overflow:visible;" role="img" aria-label="Snoopy lounging on top of his red doghouse with Woodstock beside him">
+            <!-- Grass Hill -->
+            <path d="M-8 214 Q180 186 368 214 L368 240 L-8 240 Z" fill="#74C69D" stroke="#1F1B18" stroke-width="3"/>
 
-          <!-- Grass tufts -->
-          <path d="M20 228 Q26 214 32 228 Q38 212 45 228" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M365 230 Q372 216 378 230 Q384 215 391 230" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-
-          <!-- Red Doghouse -->
-          <g id="doghouseGroup" style="cursor:pointer;">
-            <!-- Side wall shadow -->
-            <polygon points="105,138 145,112 275,112 275,228 105,228" fill="#B52B1E" stroke="#1E1E1E" stroke-width="3.5" stroke-linejoin="round"/>
-            <!-- Front face -->
-            <polygon points="145,112 295,112 295,228 145,228" fill="#D93829" stroke="#1E1E1E" stroke-width="3.5" stroke-linejoin="round"/>
-            <!-- Wood plank lines -->
-            <line x1="145" y1="148" x2="295" y2="148" stroke="#1E1E1E" stroke-width="2" opacity="0.35"/>
-            <line x1="145" y1="186" x2="295" y2="186" stroke="#1E1E1E" stroke-width="2" opacity="0.35"/>
-            <!-- Roof -->
-            <polygon points="90,142 142,102 312,102 318,142" fill="#E64A3B" stroke="#1E1E1E" stroke-width="3.5" stroke-linejoin="round"/>
-            <!-- Doorway -->
-            <path d="M188 228 L188 180 A32 32 0 0 1 252 180 L252 228 Z" fill="#1E1E1E"/>
-            <!-- Tiny Nameplate -->
-            <rect x="196" y="122" width="48" height="16" rx="4" fill="#F6C945" stroke="#1E1E1E" stroke-width="2"/>
-            <text x="220" y="134" text-anchor="middle" font-size="9" font-weight="700" fill="#1E1E1E">WOOF!</text>
-          </g>
-
-          <!-- Sleeping White Beagle on Roof -->
-          <g transform="translate(15, 0)">
-            <!-- Tail -->
-            <path d="M276 98 Q296 86 292 75" fill="none" stroke="#1E1E1E" stroke-width="6" stroke-linecap="round"/>
-            <path d="M276 98 Q296 86 292 75" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-            <!-- Body lying flat -->
-            <ellipse cx="222" cy="96" rx="58" ry="18" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.2"/>
-            <!-- Belly spot -->
-            <ellipse cx="238" cy="92" rx="14" ry="8" fill="#1E1E1E"/>
-            <!-- Red Collar -->
-            <rect x="172" y="88" width="16" height="8" rx="3" fill="#D93829" stroke="#1E1E1E" stroke-width="2" transform="rotate(-12 180 92)"/>
-            <!-- Head -->
-            <path d="M126 94 C122 68, 165 62, 180 78 C192 92, 178 106, 152 106 C135 106, 128 102, 126 94 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.2"/>
-            <!-- Nose -->
-            <ellipse cx="126" cy="88" rx="7" ry="5.5" fill="#1E1E1E"/>
-            <!-- Closed sleepy eye -->
-            <path d="M150 82 Q156 87 162 82" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Happy smile -->
-            <path d="M138 97 Q148 102 156 96" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/>
-            <!-- Floppy Black Ear -->
-            <path d="M168 78 C184 82, 190 105, 174 114 C162 119, 156 96, 168 78 Z" fill="#1E1E1E"/>
-            <!-- Tiny Paw -->
-            <ellipse cx="186" cy="108" rx="11" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5"/>
-          </g>
-
-          <!-- Clickable Tiny Yellow Bird perched on belly -->
-          <g id="easterBird" style="cursor:pointer;" transform="translate(238, 60)">
-            <g class="animate-float">
-              <!-- Legs -->
-              <line x1="12" y1="24" x2="10" y2="31" stroke="#1E1E1E" stroke-width="2"/>
-              <line x1="18" y1="24" x2="20" y2="31" stroke="#1E1E1E" stroke-width="2"/>
-              <!-- Fluffy yellow body -->
-              <circle cx="15" cy="16" r="10" fill="#F6C945" stroke="#1E1E1E" stroke-width="2.2"/>
-              <!-- Head tuft -->
-              <path d="M12 6 L10 0 M16 6 L17 -1 M20 7 L23 2" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/>
-              <!-- Beak -->
-              <polygon points="4,15 0,18 6,20" fill="#F4978E" stroke="#1E1E1E" stroke-width="1.8" stroke-linejoin="round"/>
-              <!-- Eye -->
-              <circle cx="11" cy="14" r="1.7" fill="#1E1E1E"/>
-              <!-- Tiny Wing -->
-              <path d="M16 15 Q24 12 23 20 Q18 22 16 15 Z" fill="#F6C945" stroke="#1E1E1E" stroke-width="1.8"/>
+            <!-- Red Doghouse -->
+            <g>
+              <rect x="86" y="128" width="188" height="84" rx="4" fill="#D6382E" stroke="#1F1B18" stroke-width="3.5"/>
+              <line x1="86" y1="150" x2="274" y2="150" stroke="#9B1C1C" stroke-width="2"/>
+              <line x1="86" y1="172" x2="274" y2="172" stroke="#9B1C1C" stroke-width="2"/>
+              <line x1="86" y1="194" x2="274" y2="194" stroke="#9B1C1C" stroke-width="2"/>
+              <path d="M138 212 L138 164 Q160 142 182 164 L182 212 Z" fill="#1F1B18"/>
+              <polygon points="62,130 180,96 298,130" fill="#E63946" stroke="#1F1B18" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="68" y="126" width="224" height="10" rx="3" fill="#9B1C1C" stroke="#1F1B18" stroke-width="2.5"/>
+              <rect x="200" y="156" width="58" height="18" rx="4" fill="#FFE082" stroke="#1F1B18" stroke-width="2"/>
+              <text x="229" y="169" text-anchor="middle" font-size="9" font-weight="800" fill="#1F1B18">SNOOPY</text>
             </g>
-          </g>
-        </svg>
-      </div>
-      <p class="text-center font-hand text-xs sm:text-sm text-[#1E1E1E]/75 mt-1">
-        (Psst: tap the little yellow bird or the doghouse!)
-      </p>
-    </div>
 
-    <!-- Big Tactile CTA -->
-    <button id="startAdventureBtn" class="comic-btn bg-[#D93829] text-white text-xl sm:text-2xl px-9 py-4 mt-6 flex items-center gap-2 font-comic tracking-wider">
-      <span>Find Out</span>
-      <span>→</span>
-    </button>
-  </main>
+            <!-- INTERACTIVE SNOOPY ON ROOF -->
+            <g id="dhSnoopy" class="interactive-char" role="button" tabindex="0" aria-label="Tap Snoopy on the doghouse">
+              <g class="s-body-wrap">
+                <!-- Flying Ace Scarf -->
+                <path class="p-scarf hidden" d="M140 94 Q102 86 82 104 Q108 112 144 102 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="2.5"/>
+                <!-- Wink Sparkle -->
+                <text class="p-sparkle hidden" x="148" y="42" font-size="22">✨</text>
+                <!-- Laugh Text -->
+                <g class="p-laugh hidden" font-family="Impact, sans-serif" fill="#D6382E" font-size="16">
+                  <text x="104" y="54">HEE!</text>
+                  <text x="164" y="38">HEE!</text>
+                </g>
+                <!-- Dance Music Notes -->
+                <g class="p-notes hidden" fill="#D6382E" font-size="20">
+                  <text x="114" y="46">♪</text>
+                  <text x="218" y="42">♫</text>
+                </g>
+                <!-- Typewriter -->
+                <g class="p-typewriter hidden">
+                  <rect x="202" y="88" width="46" height="22" rx="4" fill="#90CAF9" stroke="#1F1B18" stroke-width="2.5"/>
+                  <rect x="210" y="75" width="30" height="15" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2"/>
+                  <text x="225" y="103" text-anchor="middle" font-size="7" font-weight="800" fill="#1F1B18">CLACK!</text>
+                </g>
+                <!-- Tail -->
+                <path d="M220 98 Q242 94 240 80" fill="none" stroke="#1F1B18" stroke-width="6" stroke-linecap="round"/>
+                <path d="M220 98 Q242 94 240 80" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <!-- Body -->
+                <ellipse cx="184" cy="96" rx="40" ry="18" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
+                <path d="M148 88 Q152 100 148 110" fill="none" stroke="#D6382E" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="192" cy="84" rx="10" ry="6" fill="#1F1B18"/>
+                <!-- Feet -->
+                <ellipse cx="222" cy="108" rx="10" ry="15" transform="rotate(-12 222 108)" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
+                <ellipse cx="232" cy="106" rx="8" ry="12" transform="rotate(8 232 106)" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+                <!-- Waving Paw -->
+                <g class="s-arm-left">
+                  <path d="M156 96 Q142 84 134 72" fill="none" stroke="#1F1B18" stroke-width="10" stroke-linecap="round"/>
+                  <path d="M156 96 Q142 84 134 72" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <!-- Head -->
+                <ellipse cx="136" cy="76" rx="22" ry="16" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
+                <circle cx="115" cy="74" r="5" fill="#1F1B18"/>
+                <!-- Ear -->
+                <ellipse class="s-ear-l" cx="152" cy="84" rx="8" ry="15" transform="rotate(-14 152 84)" fill="#1F1B18"/>
+                <!-- Eye & Wink -->
+                <circle class="s-eye-norm" cx="132" cy="70" r="2.6" fill="#1F1B18"/>
+                <path class="s-eye-wink hidden" d="M128 70 Q132 65 136 70" fill="none" stroke="#1F1B18" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Aviator Goggles -->
+                <g class="p-goggles hidden">
+                  <rect x="123" y="61" width="23" height="10" rx="4" fill="#FFD54F" stroke="#1F1B18" stroke-width="2"/>
+                  <circle cx="130" cy="66" r="3" fill="#BCE3FA" stroke="#1F1B18" stroke-width="1.5"/>
+                  <circle cx="139" cy="66" r="3" fill="#BCE3FA" stroke="#1F1B18" stroke-width="1.5"/>
+                </g>
+                <path d="M124 84 Q134 89 142 84" fill="none" stroke="#1F1B18" stroke-width="2.2" stroke-linecap="round"/>
+              </g>
+            </g>
 
-  <!-- ==================== STAGE 2: BEAGLE BOUNCE GAME ==================== -->
-  <section id="stage2" class="stage flex-1 flex-col items-center justify-center px-3 py-4 max-w-2xl mx-auto w-full relative z-10">
-    <div class="text-center mb-3">
-      <h2 class="font-comic text-3xl sm:text-4xl text-[#D93829] drop-shadow-[2px_2px_0_#1E1E1E]">Beagle Bounce!</h2>
-      <p class="font-hand text-base sm:text-lg text-[#1E1E1E]/80">Move paddle with mouse, touch, or arrow keys • Tap to launch ball</p>
-    </div>
-
-    <!-- HUD -->
-    <div class="comic-panel-soft w-full px-4 py-2 mb-3 flex items-center justify-between text-sm sm:text-base font-bold">
-      <div class="flex items-center gap-1.5" id="livesDisplay" aria-label="Lives"></div>
-      <div>Score: <span id="scoreDisplay" class="text-[#D93829]">0</span></div>
-      <div>Bricks: <span id="bricksDisplay" class="text-[#26648E]">0</span></div>
-    </div>
-
-    <!-- Game Canvas Wrapper -->
-    <div class="comic-panel p-2 sm:p-3 w-full relative bg-[#FFF9EC]">
-      <canvas id="gameCanvas" width="600" height="400"></canvas>
-
-      <!-- Launch Prompt -->
-      <div id="launchPrompt" class="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div class="bg-[#F6C945] text-[#1E1E1E] border-2 border-[#1E1E1E] rounded-full px-4 py-1.5 font-bold text-sm sm:text-base shadow-[3px_3px_0_#1E1E1E] animate-bounce">
-          Tap or Click to Launch Ball!
-        </div>
-      </div>
-
-      <!-- Wholesome Win / Lose Overlay Card -->
-      <div id="gameEndOverlay" class="hidden absolute inset-2 sm:inset-3 bg-[#FFF9EC]/97 border-3 border-[#1E1E1E] rounded-2xl flex flex-col items-center justify-center p-4 text-center z-20 animate-pop">
-        <!-- Cheering Beagle SVG -->
-        <svg viewBox="0 0 120 110" class="w-20 h-20 sm:w-24 sm:h-24 mb-2" aria-label="Cheering beagle">
-          <g class="animate-dance">
-            <ellipse cx="60" cy="72" rx="22" ry="26" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/>
-            <rect x="46" y="54" width="28" height="7" rx="3" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
-            <!-- Waving paws -->
-            <path d="M40 62 L20 42" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round"/>
-            <path d="M40 62 L20 42" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-            <path d="M80 62 L100 42" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round"/>
-            <path d="M80 62 L100 42" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-            <!-- Head -->
-            <circle cx="60" cy="36" r="21" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/>
-            <ellipse cx="39" cy="40" rx="8" ry="15" fill="#1E1E1E"/>
-            <ellipse cx="81" cy="40" rx="8" ry="15" fill="#1E1E1E"/>
-            <circle cx="60" cy="39" r="4.5" fill="#1E1E1E"/>
-            <path d="M51 30 Q54 27 57 30 M63 30 Q66 27 69 30" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M52 46 Q60 53 68 46" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-        </svg>
-        <p id="gameOutcomeMessage" class="font-hand text-xl sm:text-2xl font-bold text-[#1E1E1E] max-w-md leading-snug mb-2">
-          Winning or losing doesn't matter, as long as you try, the action there is that matters.
-        </p>
-        <p id="gameOutcomeSub" class="text-sm sm:text-base text-[#1E1E1E]/80 max-w-md mb-4">
-          Good grief, you're wonderful! Even the Flying Ace celebrates effort over perfection. Ready for your next clue?
-        </p>
-        <button id="toPuzzleBtn" class="comic-btn bg-[#84C7A6] text-[#1E1E1E] text-lg px-7 py-3">
-          Unlock the Puzzle →
-        </button>
-      </div>
-    </div>
-
-    <!-- Discreet Skip Link -->
-    <button id="skipToPuzzleLink" class="mt-3 text-xs underline text-[#1E1E1E]/60 hover:text-[#1E1E1E] cursor-pointer">
-      Skip to puzzle
-    </button>
-  </section>
-
-  <!-- ==================== STAGE 3: WORD-MARK PUZZLE ==================== -->
-  <section id="stage3" class="stage flex-1 flex-col items-center justify-center px-3 py-4 max-w-4xl mx-auto w-full relative z-10">
-    <div class="text-center mb-3">
-      <h2 class="font-comic text-3xl sm:text-4xl text-[#D93829] drop-shadow-[2px_2px_0_#1E1E1E]">Secret Word Puzzle!</h2>
-      <p class="font-hand text-base sm:text-lg text-[#1E1E1E]/85">Drag across letters (or tap first & last letter) to highlight the 3 secret words!</p>
-    </div>
-
-    <!-- Beagle Cheer Banner -->
-    <div id="puzzleCheer" class="mb-3 bg-[#F6C945] border-2 border-[#1E1E1E] rounded-full px-4 py-1 text-sm font-bold shadow-[3px_3px_0_#1E1E1E]">
-      Find all 3 words to unlock your surprise! 🐾
-    </div>
-
-    <div class="w-full grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-      <!-- 11x11 Grid -->
-      <div class="md:col-span-7 comic-panel p-2.5 sm:p-4 bg-white">
-        <div id="puzzleGrid" class="puzzle-grid"></div>
-      </div>
-
-      <!-- Clue Cards -->
-      <div class="md:col-span-5 flex flex-col gap-3">
-        <div id="clueCard-HAPPY" class="comic-panel-soft p-3 flex items-center justify-between gap-2 transition-all">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-comic text-xl tracking-wide">HAPPY</span>
-              <span class="text-xs font-bold bg-[#F4978E] px-2 py-0.5 rounded-full border border-[#1E1E1E]">5 letters →</span>
-            </div>
-            <p class="font-hand text-sm text-[#1E1E1E]/80">How you make every day feel</p>
-          </div>
-          <span class="clue-stamp text-2xl opacity-25">✓</span>
-        </div>
-
-        <div id="clueCard-BDAY" class="comic-panel-soft p-3 flex items-center justify-between gap-2 transition-all">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-comic text-xl tracking-wide">BDAY</span>
-              <span class="text-xs font-bold bg-[#F6C945] px-2 py-0.5 rounded-full border border-[#1E1E1E]">4 letters ↓</span>
-            </div>
-            <p class="font-hand text-sm text-[#1E1E1E]/80">Short for the best day of the year</p>
-          </div>
-          <span class="clue-stamp text-2xl opacity-25">✓</span>
-        </div>
-
-        <div id="clueCard-ALEXANDRA" class="comic-panel-soft p-3 flex items-center justify-between gap-2 transition-all">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-comic text-xl tracking-wide">ALEXANDRA</span>
-              <span class="text-xs font-bold bg-[#8ECAE6] px-2 py-0.5 rounded-full border border-[#1E1E1E]">9 letters →</span>
-            </div>
-            <p class="font-hand text-sm text-[#1E1E1E]/80">The most awesome human ever</p>
-          </div>
-          <span class="clue-stamp text-2xl opacity-25">✓</span>
-        </div>
-
-        <!-- Friendly Hint Button -->
-        <button id="hintBtn" class="comic-btn bg-[#F6C945] text-[#1E1E1E] py-2.5 px-4 flex items-center justify-center gap-2 text-base mt-1">
-          <span>🐥</span>
-          <span>Give me a hint!</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Build-up Banner -->
-    <div id="puzzleCompleteBanner" class="hidden fixed inset-0 bg-[#132238]/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div class="comic-panel bg-[#F6C945] px-8 py-6 text-center animate-pop max-w-sm">
-        <div class="text-4xl mb-2">🎉🐾🎆</div>
-        <h3 class="font-comic text-3xl text-[#1E1E1E]">Every word found...</h3>
-        <p class="font-hand text-xl font-bold text-[#D93829] mt-1">Brace yourself!</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== STAGE 4: FINALE + FIREWORKS + GIFTS ==================== -->
-  <section id="stage4" class="stage flex-1 flex-col items-center px-4 pt-2 pb-16 w-full relative overflow-hidden">
-    <!-- Full-screen Fireworks Canvas -->
-    <canvas id="fireworksCanvas"></canvas>
-
-    <!-- Twinkling Stars & Moon -->
-    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FFF3B0] shadow-[0_0_40px_rgba(255,243,176,0.85)] absolute top-14 right-6 sm:right-14"></div>
-      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#132238] absolute top-12 right-4 sm:right-11"></div>
-      <span class="animate-twinkle text-[#FFF9EC] absolute top-20 left-[12%] text-lg">✦</span>
-      <span class="animate-twinkle text-[#F6C945] absolute top-32 left-[28%] text-sm" style="animation-delay:.7s">★</span>
-      <span class="animate-twinkle text-[#8ECAE6] absolute top-16 left-[52%] text-base" style="animation-delay:1.2s">✦</span>
-      <span class="animate-twinkle text-[#FFF9EC] absolute top-40 right-[25%] text-sm" style="animation-delay:.4s">★</span>
-      <span class="animate-twinkle text-[#F4978E] absolute top-24 right-[38%] text-lg" style="animation-delay:1.5s">✦</span>
-    </div>
-
-    <!-- Foreground Content (pointer-events-none wrapper so clicking sky launches fireworks!) -->
-    <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col items-center pointer-events-none">
-      <!-- Booming Heading -->
-      <div class="text-center mt-2 mb-3 animate-pop">
-        <span class="inline-block bg-[#D93829] text-white border-2 border-[#1E1E1E] rounded-full px-4 py-0.5 text-xs sm:text-sm font-bold mb-2 shadow-[3px_3px_0_#0E1726]">
-          ✨ Tap anywhere in the sky for extra fireworks! ✨
-        </span>
-        <h1 id="finaleTitle" class="font-comic text-5xl sm:text-7xl text-[#F6C945] tracking-wider leading-none animate-glow">
-          HAPPY BIRTHDAY ALEXANDRA!
-        </h1>
-      </div>
-
-      <!-- Happy Dance Beagle & Yellow Bird + Clickable Quote -->
-      <div class="flex flex-col items-center mb-5 pointer-events-auto">
-        <div id="quoteBubble" class="bg-[#FFF9EC] text-[#1E1E1E] border-3 border-[#1E1E1E] rounded-2xl px-5 py-2.5 max-w-md text-center font-hand text-lg sm:text-xl font-bold shadow-[4px_4px_0_#0E1726] mb-3 cursor-pointer">
-          “Keep looking up... the fireworks are just getting started!”
-        </div>
-
-        <button id="dancingBeagleBtn" class="bg-transparent border-0 cursor-pointer flex items-end justify-center gap-3 focus:outline-none" title="Tap for another wholesome quote!">
-          <!-- Dancing Beagle SVG -->
-          <svg viewBox="0 0 140 135" class="w-28 h-28 sm:w-32 sm:h-32 animate-dance">
-            <!-- Party Hat -->
-            <polygon points="70,4 52,32 88,32" fill="#F4978E" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/>
-            <circle cx="70" cy="4" r="5" fill="#F6C945" stroke="#1E1E1E" stroke-width="2"/>
-            <!-- Ears -->
-            <ellipse cx="44" cy="56" rx="9" ry="18" fill="#1E1E1E"/>
-            <ellipse cx="96" cy="56" rx="9" ry="18" fill="#1E1E1E"/>
-            <!-- Body -->
-            <ellipse cx="70" cy="92" rx="22" ry="26" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/>
-            <!-- Red Bowtie -->
-            <polygon points="70,74 58,68 58,80" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
-            <polygon points="70,74 82,68 82,80" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
-            <circle cx="70" cy="74" r="3.5" fill="#F6C945" stroke="#1E1E1E" stroke-width="1.5"/>
-            <!-- Arms -->
-            <path d="M50 82 L28 66" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round"/>
-            <path d="M50 82 L28 66" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-            <path d="M90 82 L112 66" stroke="#1E1E1E" stroke-width="10" stroke-linecap="round"/>
-            <path d="M90 82 L112 66" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-            <!-- Feet -->
-            <ellipse cx="58" cy="118" rx="11" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5"/>
-            <ellipse cx="82" cy="118" rx="11" ry="6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5"/>
-            <!-- Head -->
-            <circle cx="70" cy="48" r="22" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/>
-            <circle cx="70" cy="51" r="4.5" fill="#1E1E1E"/>
-            <path d="M60 42 Q63 39 66 42 M74 42 Q77 39 80 42" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M61 58 Q70 65 79 58" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- INTERACTIVE WOODSTOCK BESIDE SNOOPY -->
+            <g id="dhWoodstock" class="interactive-char" role="button" tabindex="0" aria-label="Tap Woodstock beside Snoopy">
+              <g class="b-body-wrap" transform="translate(248, 48)">
+                <!-- Chef Hat -->
+                <g class="p-hat hidden">
+                  <path d="M16 14 Q12 -2 24 0 Q30 -8 36 0 Q48 -2 44 14 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.2"/>
+                  <rect x="16" y="12" width="28" height="6" fill="#D6382E" stroke="#1F1B18" stroke-width="1.8"/>
+                </g>
+                <!-- Mini Heart -->
+                <text class="p-heart hidden" x="-6" y="10" font-size="16">💖</text>
+                <!-- Cupcake -->
+                <text class="p-cupcake hidden" x="-16" y="52" font-size="20">🧁</text>
+                <!-- Legs -->
+                <line x1="25" y1="46" x2="22" y2="62" stroke="#1F1B18" stroke-width="2.4"/>
+                <line x1="34" y1="46" x2="37" y2="62" stroke="#1F1B18" stroke-width="2.4"/>
+                <!-- Body -->
+                <circle cx="30" cy="34" r="15" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.6"/>
+                <path d="M26 19 L24 11 M30 18 L32 10 M35 20 L39 13" stroke="#1F1B18" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="15,32 7,36 16,39" fill="#FFAB91" stroke="#1F1B18" stroke-width="1.8"/>
+                <circle class="b-eye-norm" cx="24" cy="30" r="2.2" fill="#1F1B18"/>
+                <path class="b-eye-wink hidden" d="M20 30 Q24 25 28 30" fill="none" stroke="#1F1B18" stroke-width="2" stroke-linecap="round"/>
+                <path class="b-wing" d="M30 31 Q44 26 43 40 Q35 44 30 31 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.2"/>
+              </g>
+            </g>
           </svg>
 
-          <!-- Dancing Yellow Bird with Mini Party Hat -->
-          <svg viewBox="0 0 60 65" class="w-12 h-14 sm:w-14 sm:h-16 animate-bird-hop">
-            <polygon points="30,4 21,18 39,18" fill="#8ECAE6" stroke="#1E1E1E" stroke-width="2"/>
-            <circle cx="30" cy="4" r="3" fill="#F6C945" stroke="#1E1E1E" stroke-width="1.5"/>
-            <line x1="25" y1="48" x2="22" y2="59" stroke="#1E1E1E" stroke-width="2.5"/>
-            <line x1="35" y1="48" x2="38" y2="59" stroke="#1E1E1E" stroke-width="2.5"/>
-            <circle cx="30" cy="34" r="16" fill="#F6C945" stroke="#1E1E1E" stroke-width="2.5"/>
-            <polygon points="15,33 7,36 16,39" fill="#F4978E" stroke="#1E1E1E" stroke-width="2"/>
-            <circle cx="24" cy="30" r="2.2" fill="#1E1E1E"/>
-            <path d="M32 32 Q43 26 42 39 Q35 42 32 32 Z" fill="#F6C945" stroke="#1E1E1E" stroke-width="2"/>
-          </svg>
-        </button>
-        <span class="text-xs text-[#FFF9EC]/75 font-hand mt-1">Tap the dancing beagle for another quote!</span>
-      </div>
-
-      <!-- Gift Shelf -->
-      <div class="w-full pointer-events-auto mb-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="font-comic text-2xl sm:text-3xl text-[#FFF9EC] drop-shadow-[2px_2px_0_#0E1726]">
-            🎁 Birthday Gift & Memory Shelf
-          </h3>
-          <span id="giftCounter" class="bg-[#F6C945] text-[#1E1E1E] border-2 border-[#1E1E1E] rounded-full px-3.5 py-1 text-sm font-bold shadow-[3px_3px_0_#0E1726]">
-            Gifts Opened: 0 / 8
-          </span>
+          <div id="dhHintPill" class="hint-pill" style="margin-top: 8px;">
+            Tap Snoopy on the doghouse or Woodstock to see what they do!
+          </div>
         </div>
 
-        <div id="giftsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
-        <!-- Secret Golden Card (unlocked when all 8 opened) -->
-        <button id="secretHugCard" class="hidden w-full mt-4 bg-gradient-to-r from-[#F6C945] via-[#FFF3B0] to-[#F6C945] text-[#1E1E1E] border-3 border-[#1E1E1E] rounded-2xl p-4 shadow-[5px_5px_0_#0E1726] flex items-center justify-center gap-3 cursor-pointer animate-pop">
-          <span class="text-3xl">🏆</span>
-          <div class="text-left">
-            <div class="font-comic text-2xl">Secret Beagle Hug Unlocked!</div>
-            <div class="font-hand text-base">Tap to open your special birthday letter ❤️</div>
-          </div>
-        </button>
-
-        <!-- Direct Letter Button -->
-        <div class="text-center mt-4">
-          <button id="openLetterBtn" class="comic-btn bg-[#F4978E] text-[#1E1E1E] px-6 py-2.5 text-base">
-            💌 Read Birthday Letter
+        <div style="margin-top: 20px;">
+          <button id="startGameBtn" class="comic-btn btn-red" type="button" style="font-size: 1.25rem; padding: 0.78rem 2rem;">
+            Start the Game -&gt;
           </button>
         </div>
       </div>
 
-      <!-- Bottom Action Bar -->
-      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-3 mt-2 mb-4">
-        <button id="volleyBtn" class="comic-btn bg-[#D93829] text-white px-5 py-2.5 text-sm sm:text-base">
-          🎆 Launch Big Finale Volley
-        </button>
-        <button id="finaleMusicBtn" class="comic-btn bg-[#F6C945] text-[#1E1E1E] px-5 py-2.5 text-sm sm:text-base">
-          🎵 Music On/Off
-        </button>
-        <button id="playAgainBtn" class="comic-btn bg-[#8ECAE6] text-[#1E1E1E] px-5 py-2.5 text-sm sm:text-base">
-          🔄 Play Again
-        </button>
-      </div>
+      <div class="grass-strip" aria-hidden="true"></div>
     </div>
+  </main>
 
-    <!-- Festive Red Doghouse Silhouette with Fairy Lights at bottom -->
-    <div class="w-full max-w-md mx-auto relative z-0 pointer-events-none opacity-90 -mb-16">
-      <svg viewBox="0 0 320 90" class="w-full h-auto">
-        <!-- String Lights -->
-        <path d="M10 22 Q90 48 160 22 Q230 48 310 22" fill="none" stroke="#FFF9EC" stroke-width="2" opacity="0.6"/>
-        <circle cx="50" cy="31" r="4.5" fill="#F6C945"/>
-        <circle cx="95" cy="35" r="4.5" fill="#F4978E"/>
-        <circle cx="140" cy="26" r="4.5" fill="#8ECAE6"/>
-        <circle cx="185" cy="28" r="4.5" fill="#D93829"/>
-        <circle cx="230" cy="36" r="4.5" fill="#F6C945"/>
-        <circle cx="275" cy="30" r="4.5" fill="#84C7A6"/>
-        <!-- Doghouse silhouette -->
-        <polygon points="85,90 85,48 115,28 205,28 235,48 235,90" fill="#B52B1E" stroke="#0E1726" stroke-width="3"/>
-        <path d="M142 90 L142 62 A18 18 0 0 1 178 62 L178 90 Z" fill="#0E1726"/>
-      </svg>
+  <!-- ==================== STAGE 2: BLOCK & BALL GAME ==================== -->
+  <section id="stage-game" class="stage" aria-label="Brick breaker mini-game">
+    <div class="game-wrap">
+      <div style="text-align:center;">
+        <h2 class="comic-title" style="font-size: clamp(2rem, 6vw, 2.8rem); color: var(--red); text-shadow: 2px 2px 0 var(--ink);">
+          Beagle Bounce!
+        </h2>
+        <div class="hint-pill" style="margin-top:6px;">
+          Move paddle with mouse, touch, or arrow keys • Tap canvas to launch
+        </div>
+      </div>
+
+      <div class="comic-card game-hud">
+        <div id="gameLivesEl" aria-label="Balls remaining"></div>
+        <div>Cleared: <span id="gameClearedEl" style="color:var(--red);">0</span> / <span id="gameTotalEl">24</span></div>
+        <div id="gameCheerEl" class="music-badge" style="font-size:0.8rem; padding:3px 10px;">🐾 You got this!</div>
+      </div>
+
+      <div class="comic-card game-canvas-card">
+        <canvas id="gameCanvas" width="600" height="390"></canvas>
+
+        <div id="launchOverlay">
+          <div class="hint-pill" style="font-size:0.95rem; padding:8px 18px;">
+            Tap or Click to Launch Ball! ⚾
+          </div>
+        </div>
+
+        <div id="postGameOverlay" class="hidden">
+          <div style="font-size:2.6rem; margin-bottom:6px;">🐾🎉</div>
+          <p id="postGameMsgEl" style="font-size: clamp(1.08rem, 3vw, 1.35rem); font-weight:800; line-height:1.38; max-width:440px; margin:0 0 10px;"></p>
+          <p style="font-size:0.9rem; font-weight:700; margin:0 0 18px;">Good grief, you're awesome! Ready for the birthday word search?</p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <button id="openPuzzleBtn" class="comic-btn btn-mint" type="button">Unlock the Word Search -&gt;</button>
+            <button id="playAgainBtn" class="comic-btn btn-cream btn-sm" type="button">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="skipGameBtn" class="comic-btn btn-cream btn-sm" type="button">
+        Skip to Word Search -&gt;
+      </button>
     </div>
   </section>
 
-  <!-- ==================== GIFT / LETTER MODAL ==================== -->
-  <div id="giftModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="comic-panel bg-[#FFF9EC] text-[#1E1E1E] max-w-md w-full p-6 text-center relative animate-pop">
-      <button id="closeModalBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F4978E] border-2 border-[#1E1E1E] font-bold flex items-center justify-center cursor-pointer" aria-label="Close">✕</button>
-      <div id="modalIcon" class="w-24 h-24 mx-auto mb-3 flex items-center justify-center"></div>
-      <h3 id="modalTitle" class="font-comic text-3xl text-[#D93829] mb-2"></h3>
-      <p id="modalBody" class="font-hand text-xl text-[#1E1E1E] leading-relaxed whitespace-pre-line mb-5"></p>
-      <button id="modalOkBtn" class="comic-btn bg-[#F6C945] text-[#1E1E1E] px-6 py-2 text-base">
-        Aww, thank you! 🐾
-      </button>
+  <!-- ==================== STAGE 3: 10×10 WORD SEARCH ==================== -->
+  <section id="stage-puzzle" class="stage" aria-label="Birthday Word Search">
+    <div id="wsPanel" class="ws-panel">
+      <h2 class="comic-title" style="font-size: clamp(1.9rem, 5.5vw, 2.7rem); color: var(--red); text-shadow: 2px 2px 0 var(--ink); margin-bottom: 10px;">
+        Birthday Word Search
+      </h2>
+
+      <div class="hint-pill">
+        Drag across a word (or tap first &amp; last letter) — forward or backward!
+      </div>
+
+      <div class="ws-grid-wrap">
+        <div id="wordSearchGrid" class="ws-grid" role="grid" aria-label="10 by 10 birthday word search"></div>
+      </div>
+
+      <div id="wsProgressBadge" class="ws-progress-badge">0 / 3 words found</div>
+
+      <div id="wsBank" class="ws-bank" aria-label="Words to find"></div>
+
+      <div class="ws-actions">
+        <button id="wsHintBtn" class="comic-btn btn-sm" type="button">💡 Need a Hint?</button>
+        <button id="wsShuffleBtn" class="comic-btn btn-cream btn-sm" type="button">🔀 Shuffle Letters</button>
+      </div>
+
+      <div id="wsToast" class="ws-toast" role="status"></div>
+
+      <div id="wsCompleteBanner" class="ws-complete-banner hidden">
+        <div style="font-weight:800; font-size:1.05rem;">
+          All 3 found! Get ready, Alexandra...
+        </div>
+        <button id="launchFinaleNowBtn" class="comic-btn btn-red" type="button">
+          Launch Fireworks Now! 🎆
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STAGE 4: FINALE, THEATRE, GIFTS & LETTER ==================== -->
+  <section id="stage-finale" class="stage" aria-label="Birthday celebration finale">
+    <div class="finale-inner">
+      <nav class="quick-nav" aria-label="Jump to section">
+        <a href="#finale-hero">🎆 Fireworks</a>
+        <a href="#theatre-section">🎭 Snoopy Theatre</a>
+        <a href="#gifts-section">🎁 Gifts</a>
+        <a href="#letter-section">💌 Letter</a>
+      </nav>
+
+      <!-- HERO -->
+      <div id="finale-hero" class="finale-hero">
+        <div class="hint-pill">✨ You Solved It! Welcome to Your Birthday Party! ✨</div>
+        <h1 id="finaleTitleEl" class="comic-title finale-headline"></h1>
+        <p class="finale-sub">
+          May your year be filled with sunny doghouse naps, cozy jazz tunes, warm laughs, and endless birthday cake!
+        </p>
+
+        <!-- Interactive Snoopy & Woodstock inside Stage 4 -->
+        <div class="duo-row" id="stage4Duo"></div>
+        <div class="hint-pill">Tap Snoopy or Woodstock to change their move &amp; quote!</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px;">
+          <button id="bigVolleyBtn" class="comic-btn btn-red" type="button" style="font-size:1.1rem; padding:0.75rem 1.7rem;">
+            🎆 Launch Big Final Volley!
+          </button>
+        </div>
+      </div>
+
+      <!-- SNOOPY THEATRE (FIXED ERROR 153 & ZERO OVERLAP) -->
+      <div id="theatre-section" class="theatre-section">
+        <div class="theatre-frame">
+          <div class="marquee-row">
+            <span class="marquee-bulb" aria-hidden="true"></span>
+            <span class="marquee-bulb" aria-hidden="true"></span>
+            <h2 class="comic-title" style="font-size: clamp(1.7rem, 5vw, 2.7rem); color: var(--yellow); text-shadow: 3px 3px 0 var(--ink); text-align:center;">
+              🎭 Snoopy Theatre
+            </h2>
+            <span class="marquee-bulb" aria-hidden="true"></span>
+            <span class="marquee-bulb" aria-hidden="true"></span>
+          </div>
+
+          <div class="theatre-screen-outer">
+            <button id="sidePrevBtn" class="comic-btn btn-sm side-arrow" type="button" aria-label="Previous video">◀</button>
+
+            <div id="theatreStage" class="theatre-stage-box">
+              <div id="youtubeContainer"></div>
+              <div class="curtain-valance" aria-hidden="true"></div>
+              <div id="curtainLeft" class="curtain-panel curtain-left" title="Click to open curtains">
+                <div class="curtain-tassel"></div>
+              </div>
+              <div id="curtainRight" class="curtain-panel curtain-right" title="Click to open curtains">
+                <div class="curtain-tassel"></div>
+              </div>
+              <div class="curtain-marquee-overlay">
+                <div class="comic-card" style="padding:14px 18px; max-width:340px;">
+                  <div id="reelBadge" style="font-size:0.75rem; font-weight:800; color:var(--red); text-transform:uppercase; margin-bottom:4px;"></div>
+                  <div id="videoTitleEl" class="comic-title" style="font-size:1.35rem; color:var(--ink); margin-bottom:10px;"></div>
+                  <button id="overlayPlayBtn" class="comic-btn btn-sm" type="button">▶ Open Curtains &amp; Play</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="sideNextBtn" class="comic-btn btn-sm side-arrow" type="button" aria-label="Next video">▶</button>
+          </div>
+
+          <!-- Controls strictly BELOW the screen frame -->
+          <div class="theatre-controls">
+            <button id="prevVideoBtn" class="comic-btn btn-cream btn-sm" type="button">◀ Prev</button>
+            <button id="toggleCurtainBtn" class="comic-btn btn-sm" type="button">Open Curtains / Play</button>
+            <a id="watchYouTubeBtn" class="comic-btn btn-red btn-sm" href="https://www.youtube.com/watch?v=SH9MAhDvNjo" target="_blank" rel="noopener noreferrer">
+              Watch on YouTube ↗
+            </a>
+            <button id="nextVideoBtn" class="comic-btn btn-cream btn-sm" type="button">Next ▶</button>
+          </div>
+
+          <div id="reelStrip" class="reel-strip" aria-label="Choose a Snoopy Theatre video"></div>
+
+          <div class="theatre-tip">
+            Tip: Sandboxed previews and local <code>file://</code> files often trigger YouTube Error 153 because they don't send a web Referer. Once hosted on GitHub Pages (<code>https://...</code>), embeds normally play smoothly — or tap <strong>Watch on YouTube ↗</strong> anytime.
+          </div>
+        </div>
+      </div>
+
+      <!-- SNOOPY GIFTS SHELF -->
+      <div id="gifts-section" class="gifts-section">
+        <h2 class="comic-title section-heading">🎁 Snoopy Gifts &amp; Items</h2>
+        <div style="text-align:center; margin-bottom:14px;">
+          <span id="giftProgressBadge" class="hint-pill">Gifts opened: 0 / 6</span>
+        </div>
+        <div id="giftsGrid" class="gifts-grid"></div>
+      </div>
+
+      <!-- BIRTHDAY LETTER -->
+      <div id="letter-section" class="letter-section">
+        <h2 class="comic-title section-heading">💌 A Birthday Letter</h2>
+        <div class="letter-paper">
+          <div class="letter-seal" aria-hidden="true">🐾</div>
+          <div id="letterBodyEl"></div>
+        </div>
+      </div>
+
+      <footer class="finale-footer">
+        <div>Made with warmth, terrible puns, and beagle love for Alexandra's birthday 🐾</div>
+        <button id="replayBtn" class="comic-btn btn-cream btn-sm" type="button">↺ Replay from Welcome</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- GIFT REVEAL MODAL -->
+  <div id="giftModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle">
+    <div class="comic-card modal-box">
+      <button id="closeGiftModalBtn" class="modal-close" type="button" aria-label="Close">✕</button>
+      <div id="giftModalIcon" style="margin-bottom:10px; display:flex; justify-content:center;"></div>
+      <h3 id="giftModalTitle" class="comic-title" style="font-size:1.65rem; color:var(--red); margin-bottom:8px;"></h3>
+      <p id="giftModalMsg" style="font-size:1.05rem; font-weight:700; line-height:1.4; margin:0 0 18px;"></p>
+      <button id="giftModalOkBtn" class="comic-btn" type="button">Aww, love it! 🐾</button>
     </div>
   </div>
 
   <script>
     /*************************************************************************
-     * ✏️ EASY CUSTOMIZATION CONFIG
-     * Edit any text, names, messages, or gifts right here!
+     * EASY-TO-EDIT CONFIG OBJECT
      *************************************************************************/
     const CONFIG = {
-      herName: "Alexandra",
-      welcomeBadge: "A Little Comic Strip Adventure • Made Just For You",
-      welcomeQuote: "Welcome human, you are here why? Find what is for you when you solve this game.",
-      gameOutcomeMessage: "Winning or losing doesn't matter, as long as you try, the action there is that matters.",
-      gameOutcomeSub: "Good grief, you're wonderful! Even the Flying Ace celebrates effort over perfection. Ready for your next clue?",
+      name: "Alexandra",
+      welcomeText: "Welcome human, you are here why? Find what is for you when you solve this game.",
+      postGameMessage: "Winning or losing doesn't matter, as long as you try, the action there is that matters.",
       finaleTitle: "HAPPY BIRTHDAY ALEXANDRA!",
-      easterEggQuotes: [
-        "Psst... there's cake ahead! 🎂",
-        "Good grief, click the button! 🐾",
-        "Peep peep! You're going to love this! 🐥"
-      ],
-      beagleQuotes: [
-        "Keep looking up... the fireworks are just getting started.",
-        "Learn from yesterday, live for today, look to tomorrow, and eat cake now.",
-        "Good grief, how did you get even cooler this year?",
-        "In the book of life, the answers aren't in the back—they're in the cake.",
-        "To live is to dance, to dance is to celebrate you!"
-      ],
-      birthdayLetterTitle: "To My Favorite Human ❤️",
-      birthdayLetter: `Happy Birthday, Alexandra!\n\nEvery day with you feels like the brightest Sunday comic strip—full of laughter, cozy little moments, and silly adventures.\n\nThank you for being so kind, so fun, and simply yourself. I hope this year brings you warm mornings, sweet surprises, and every dream your heart is chasing.\n\nAlways cheering for you,\nYour Biggest Fan 🐾`,
+      audioFile: "./snoopy-bg.mp3",
+      wordSearch: {
+        gridSize: 10,
+        keywords: [
+          { id: "happy", word: "HAPPY", color: "#FFE082" },
+          { id: "bday", word: "BDAY", color: "#81D4FA" },
+          { id: "alexandra", word: "ALEXANDRA", color: "#FFAB91" }
+        ]
+      },
+      letter: `Dear Alexandra,\n\nEvery day with you feels like the brightest Sunday comic strip—full of laughter, cozy little moments, and silly adventures.\n\nThank you for being so kind, so fun, and simply yourself. I hope this year brings you warm mornings, sweet surprises, and every dream your heart is chasing.\n\nAlways cheering for you,\nYour Favorite Human & Beagle Crew 🐾`,
       gifts: [
         {
-          id: "doghouse",
-          title: "The Classic Red Doghouse",
-          msg: "Home isn't just a rooftop to nap on; it's wherever you are. Hope your year feels warm and cozy.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><polygon points="10,42 40,14 70,42" fill="#D93829" stroke="#1E1E1E" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="42" width="44" height="30" fill="#E64A3B" stroke="#1E1E1E" stroke-width="3"/><path d="M31 72 L31 54 A9 9 0 0 1 49 54 L49 72 Z" fill="#1E1E1E"/></svg>`
-        },
-        {
-          id: "typewriter",
-          title: "The Vintage Typewriter",
-          msg: "It was a dark and stormy night... until you showed up and made the whole story bright. Best chapter yet.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect x="24" y="14" width="32" height="24" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/><line x1="30" y1="22" x2="50" y2="22" stroke="#1E1E1E" stroke-width="2"/><line x1="30" y1="29" x2="46" y2="29" stroke="#1E1E1E" stroke-width="2"/><rect x="12" y="36" width="56" height="28" rx="6" fill="#8ECAE6" stroke="#1E1E1E" stroke-width="3"/><circle cx="26" cy="48" r="3" fill="#FFF9EC" stroke="#1E1E1E" stroke-width="1.5"/><circle cx="40" cy="48" r="3" fill="#FFF9EC" stroke="#1E1E1E" stroke-width="1.5"/><circle cx="54" cy="48" r="3" fill="#FFF9EC" stroke="#1E1E1E" stroke-width="1.5"/><rect x="22" y="55" width="36" height="5" rx="2" fill="#1E1E1E"/></svg>`
-        },
-        {
           id: "scarf",
-          title: "Flying Ace Aviator Scarf",
-          msg: "Here's to soaring higher than the clouds, chasing wild daydreams, and conquering every adventure this year!",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M16 32 Q40 20 64 32 L62 46 Q40 34 18 46 Z" fill="#D93829" stroke="#1E1E1E" stroke-width="3"/><path d="M22 44 L14 66 L28 64 L34 44 Z" fill="#E64A3B" stroke="#1E1E1E" stroke-width="3"/><path d="M24 22 A8 8 0 0 1 38 22 A8 8 0 0 1 52 22" fill="none" stroke="#1E1E1E" stroke-width="3"/></svg>`
+          title: "Red Flying Ace Scarf",
+          dialogue: "For soaring high above every cloud, chasing wild daydreams, and smiling through every adventure!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><path d="M10 24 Q32 14 54 24 L50 38 Q32 30 14 38 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="3"/><path d="M36 32 L46 56 L32 54 L26 32 Z" fill="#E63946" stroke="#1F1B18" stroke-width="3"/><line x1="18" y1="26" x2="46" y2="26" stroke="#FFE082" stroke-width="2.5"/></svg>`
         },
         {
           id: "cookies",
-          title: "Chocolate Chip Cookies",
-          msg: "Freshly baked in spirit! Zero calories, extra love, and guaranteed to boost happiness.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><circle cx="32" cy="46" r="18" fill="#E9B872" stroke="#1E1E1E" stroke-width="3"/><circle cx="50" cy="34" r="16" fill="#D9A05B" stroke="#1E1E1E" stroke-width="3"/><circle cx="26" cy="42" r="2.8" fill="#4A2E19"/><circle cx="38" cy="52" r="2.8" fill="#4A2E19"/><circle cx="50" cy="30" r="2.5" fill="#4A2E19"/><circle cx="56" cy="40" r="2.5" fill="#4A2E19"/></svg>`
+          title: "Chocolate Chip Cookie Jar",
+          dialogue: "Zero calories, maximum chewiness, and 100% approved by a hungry beagle with happy feet!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><rect x="16" y="20" width="32" height="36" rx="8" fill="#BCE3FA" stroke="#1F1B18" stroke-width="3"/><rect x="20" y="11" width="24" height="9" rx="4" fill="#D6382E" stroke="#1F1B18" stroke-width="3"/><circle cx="28" cy="36" r="8" fill="#E0A96D" stroke="#1F1B18" stroke-width="2"/><circle cx="38" cy="43" r="7" fill="#D49A5A" stroke="#1F1B18" stroke-width="2"/><circle cx="26" cy="34" r="1.8" fill="#1F1B18"/><circle cx="30" cy="39" r="1.8" fill="#1F1B18"/></svg>`
         },
         {
-          id: "rootbeer",
-          title: "Frosty Root Beer Float",
-          msg: "Raising a foamy mug to the coolest human around. Cheers to laughs that make your cheeks hurt!",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M52 34 Q66 34 66 48 Q66 60 52 60" fill="none" stroke="#1E1E1E" stroke-width="5"/><rect x="20" y="28" width="32" height="40" rx="5" fill="#8C4A27" stroke="#1E1E1E" stroke-width="3"/><path d="M18 28 Q20 14 36 16 Q52 14 54 28 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"/><line x1="28" y1="38" x2="28" y2="58" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/></svg>`
-        },
-        {
-          id: "bouquet",
-          title: "Yellow Bird's Tiny Bouquet",
-          msg: "Peep peep! Even small things—tiny flowers, quiet mornings, silly jokes—mean the world with you.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M40 66 L32 36 M40 66 L40 28 M40 66 L50 38" stroke="#2D6A4F" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#F4978E" stroke="#1E1E1E" stroke-width="2.5"/><circle cx="40" cy="22" r="9" fill="#F6C945" stroke="#1E1E1E" stroke-width="2.5"/><circle cx="52" cy="34" r="8" fill="#8ECAE6" stroke="#1E1E1E" stroke-width="2.5"/><polygon points="28,52 52,52 44,72 36,72" fill="#FFF3B0" stroke="#1E1E1E" stroke-width="2.5"/></svg>`
+          id: "typewriter",
+          title: "Typewriter Love Note",
+          dialogue: "It was a dark and stormy night... until you walked in and made the whole story sunshine!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><rect x="18" y="8" width="28" height="24" rx="2" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/><line x1="23" y1="15" x2="41" y2="15" stroke="#1F1B18" stroke-width="2"/><line x1="23" y1="21" x2="36" y2="21" stroke="#D6382E" stroke-width="2"/><rect x="10" y="28" width="44" height="26" rx="6" fill="#90CAF9" stroke="#1F1B18" stroke-width="3"/><rect x="16" y="38" width="32" height="9" rx="3" fill="#FFF8E7" stroke="#1F1B18" stroke-width="2"/></svg>`
         },
         {
           id: "bowl",
-          title: "The Famous Supper Dish",
-          msg: "Wishing your bowl is filled with all your favorite treats, calm days, and delicious surprises all year long.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M14 54 L22 36 L58 36 L66 54 Z" fill="#D93829" stroke="#1E1E1E" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="36" rx="18" ry="6" fill="#F6C945" stroke="#1E1E1E" stroke-width="2.5"/><path d="M28 54 L52 54" stroke="#FFF9EC" stroke-width="3" stroke-linecap="round"/></svg>`
+          title: "Root Beer Float & Golden Supper Bowl",
+          dialogue: "Raising a foamy mug and a shiny golden bowl to the coolest human in the entire comic strip!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><rect x="12" y="22" width="22" height="30" rx="4" fill="#9B5DE5" stroke="#1F1B18" stroke-width="2.5"/><circle cx="23" cy="18" r="8" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/><path d="M34 40 L56 40 L52 54 L38 54 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.5"/></svg>`
         },
         {
-          id: "blanket",
-          title: "Cozy Security Blanket",
-          msg: "Whenever the world feels loud, remember you always have a safe, warm corner right here with me.",
-          svg: `<svg viewBox="0 0 80 80" class="w-full h-full"><path d="M18 22 Q40 16 62 22 L58 64 Q40 58 22 64 Z" fill="#8ECAE6" stroke="#1E1E1E" stroke-width="3" stroke-linejoin="round"/><path d="M26 30 Q40 26 54 30 M24 44 Q40 40 56 44" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/></svg>`
+          id: "hugs",
+          title: "Infinite Beagle Hugs Coupon",
+          dialogue: "Valid forever, no expiration date, redeemable anytime you want a cozy smile or a warm squeeze!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><rect x="8" y="18" width="48" height="28" rx="6" fill="#FFE082" stroke="#1F1B18" stroke-width="3"/><path d="M32 40 C20 32 18 24 25 22 C29 21 31 24 32 26 C33 24 35 21 39 22 C46 24 44 32 32 40 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="2"/></svg>`
+        },
+        {
+          id: "daisies",
+          title: "Sunshine Daisy Bouquet",
+          dialogue: "Freshly picked to match your bright energy and make today bloom like a Sunday morning!",
+          svg: `<svg viewBox="0 0 64 64" width="52" height="52"><line x1="22" y1="30" x2="28" y2="54" stroke="#52B788" stroke-width="4" stroke-linecap="round"/><line x1="42" y1="30" x2="34" y2="54" stroke="#52B788" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="24" r="10" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/><circle cx="22" cy="24" r="4.5" fill="#FFD54F" stroke="#1F1B18" stroke-width="1.5"/><circle cx="42" cy="24" r="10" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/><circle cx="42" cy="24" r="4.5" fill="#FFD54F" stroke="#1F1B18" stroke-width="1.5"/></svg>`
         }
+      ],
+      videos: [
+        { id: "SH9MAhDvNjo", title: "Snoopy Laughing", ratio: "831 / 623" },
+        { id: "iTssF_NYusQ", title: "Woodstock", ratio: "831 / 623" },
+        { id: "B67w23x2cPM", title: "Dramatic Snoopy", ratio: "881 / 623" },
+        { id: "jRwsTyUPIYE", title: "Snoopy and the Dancing Bunnies", ratio: "831 / 623" },
+        { id: "ecTR33_mEWg", title: "Snoopy's Road Rage", ratio: "831 / 623" },
+        { id: "4twjalDVMEo", title: "Baby Snoopy and his Siblings", ratio: "1062 / 597" },
+        { id: "gvW0iwsbIDM", title: "Snoopy Jazz in Autumn | No Ads", ratio: "1062 / 597" }
       ]
     };
 
-    // Apply initial CONFIG text
-    document.getElementById('welcomeBadge').textContent = CONFIG.welcomeBadge;
-    document.getElementById('welcomeText').textContent = CONFIG.welcomeQuote;
-    document.getElementById('gameOutcomeMessage').textContent = CONFIG.gameOutcomeMessage;
-    document.getElementById('gameOutcomeSub').textContent = CONFIG.gameOutcomeSub;
-    document.getElementById('finaleTitle').textContent = CONFIG.finaleTitle;
+    document.getElementById('welcomeMsgEl').textContent = CONFIG.welcomeText;
+    document.getElementById('postGameMsgEl').textContent = CONFIG.postGameMessage;
+    document.getElementById('finaleTitleEl').textContent = CONFIG.finaleTitle;
+    document.getElementById('letterBodyEl').textContent = CONFIG.letter;
 
     /*************************************************************************
-     * 🔊 SOFT WEB AUDIO API SYNTH
+     * AUDIO ENGINE: ./snoopy-bg.mp3 + Cozy Web Audio Jazz Synth Fallback
      *************************************************************************/
+    const bgAudio = document.getElementById('bgMusic');
+    bgAudio.src = CONFIG.audioFile;
+    let useSynth = false;
+    let musicOn = false;
+    let musicWanted = true;
+    let pausedForVideo = false;
     let audioCtx = null;
-    let soundEnabled = false;
-    let melodyTimer = null;
+    let jazzTimer = null;
 
-    function initAudio() {
+    function ensureAudioCtx() {
       if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.08) {
-      if (!soundEnabled || !audioCtx) return;
+    function playTone(freq, dur = 0.14, type = 'sine', vol = 0.06, delay = 0) {
+      if (!audioCtx) return;
+      const t = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(Math.max(0.0001, vol), t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
     }
 
-    function playChirp() {
-      if (!soundEnabled || !audioCtx) return;
-      playTone(1150, 0.07, 'triangle', 0.09);
-      setTimeout(() => playTone(1580, 0.09, 'triangle', 0.08), 80);
-    }
+    const jazzChords = [
+      { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88] },
+      { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00] },
+      { bass: 146.83, notes: [293.66, 349.23, 440.00, 523.25] },
+      { bass: 196.00, notes: [246.94, 293.66, 349.23, 440.00] }
+    ];
+    let jazzStep = 0;
 
-    function playChime() {
-      if (!soundEnabled || !audioCtx) return;
-      [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'sine', 0.07), i * 85));
-    }
-
-    function playPop() {
-      if (!soundEnabled || !audioCtx) return;
-      playTone(140 + Math.random() * 120, 0.12, 'triangle', 0.06);
-    }
-
-    function playHappyBirthdayMusicBox() {
-      stopMelody();
-      if (!soundEnabled || !audioCtx) return;
-      // Sweet simplified Happy Birthday notes (Hz, duration ms)
-      const notes = [
-        [262,250],[262,150],[294,400],[262,400],[349,400],[330,700],
-        [262,250],[262,150],[294,400],[262,400],[392,400],[349,700],
-        [262,250],[262,150],[523,400],[440,400],[349,400],[330,400],[294,650],
-        [466,250],[466,150],[440,400],[349,400],[392,400],[349,850]
-      ];
-      let t = 0;
-      notes.forEach(([freq, dur]) => {
-        setTimeout(() => {
-          if (soundEnabled) playTone(freq, dur / 1000 * 1.15, 'sine', 0.06);
-        }, t);
-        t += dur;
-      });
-      melodyTimer = setTimeout(() => {
-        if (currentStage === 4 && soundEnabled) playHappyBirthdayMusicBox();
-      }, t + 2200);
-    }
-
-    function stopMelody() {
-      if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
-    }
-
-    function updateSoundUI() {
-      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Sound Off';
-      const finaleBtn = document.getElementById('finaleMusicBtn');
-      if (finaleBtn) finaleBtn.textContent = soundEnabled ? '🔊 Music On' : '🎵 Music Off';
-    }
-
-    function toggleSound() {
-      initAudio();
-      soundEnabled = !soundEnabled;
-      updateSoundUI();
-      if (soundEnabled) {
-        playTone(660, 0.12);
-        if (currentStage === 4) playHappyBirthdayMusicBox();
-      } else {
-        stopMelody();
+    function tickJazz() {
+      if (!musicOn || !useSynth || !audioCtx) return;
+      const bar = Math.floor(jazzStep / 4) % jazzChords.length;
+      const beat = jazzStep % 4;
+      const ch = jazzChords[bar];
+      if (beat === 0 || beat === 2) {
+        playTone(beat === 0 ? ch.bass : ch.bass * 1.12, 0.34, 'triangle', 0.055);
+        ch.notes.forEach((n, i) => playTone(n, 0.3, 'sine', 0.022, i * 0.015));
+      } else if (Math.random() > 0.35) {
+        const n = ch.notes[Math.floor(Math.random() * ch.notes.length)] * 2;
+        playTone(n, 0.2, 'sine', 0.025, 0.08);
       }
+      jazzStep++;
+      jazzTimer = setTimeout(tickJazz, beat % 2 === 0 ? 420 : 320);
     }
 
-    document.getElementById('soundToggleBtn').addEventListener('click', toggleSound);
-    document.getElementById('finaleMusicBtn').addEventListener('click', toggleSound);
+    function updateAudioUI() {
+      document.getElementById('musicIcon').textContent = musicOn ? '🔊' : '🔇';
+      document.getElementById('musicText').textContent = musicOn ? 'Music: ON' : 'Music: OFF';
+      document.getElementById('musicSourceBadge').textContent = useSynth ? 'Jazz Synth' : 'snoopy-bg.mp3';
+    }
+
+    bgAudio.addEventListener('error', () => {
+      useSynth = true;
+      updateAudioUI();
+      if (musicOn) {
+        if (jazzTimer) clearTimeout(jazzTimer);
+        tickJazz();
+      }
+    });
+
+    async function startMusic() {
+      ensureAudioCtx();
+      musicOn = true;
+      musicWanted = true;
+      if (useSynth) {
+        if (jazzTimer) clearTimeout(jazzTimer);
+        tickJazz();
+      } else {
+        try {
+          bgAudio.volume = 0.35;
+          await bgAudio.play();
+        } catch (err) {
+          useSynth = true;
+          if (jazzTimer) clearTimeout(jazzTimer);
+          tickJazz();
+        }
+      }
+      updateAudioUI();
+    }
+
+    function stopMusic() {
+      musicOn = false;
+      bgAudio.pause();
+      if (jazzTimer) { clearTimeout(jazzTimer); jazzTimer = null; }
+      updateAudioUI();
+    }
+
+    document.getElementById('musicToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      pausedForVideo = false;
+      if (musicOn) {
+        musicWanted = false;
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    const firstGestureUnlock = () => {
+      ensureAudioCtx();
+      if (musicWanted && !musicOn && !pausedForVideo) startMusic();
+      document.removeEventListener('pointerdown', firstGestureUnlock);
+      document.removeEventListener('keydown', firstGestureUnlock);
+    };
+    document.addEventListener('pointerdown', firstGestureUnlock);
+    document.addEventListener('keydown', firstGestureUnlock);
+
+    // Gentle Web Audio SFX
+    const sfxChime = () => { ensureAudioCtx(); [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, 'sine', 0.06, i * 0.075)); };
+    const sfxTweet = () => { ensureAudioCtx(); playTone(1240, 0.07, 'triangle', 0.07); playTone(1660, 0.09, 'triangle', 0.06, 0.07); };
+    const sfxLaugh = () => { ensureAudioCtx(); [440, 520, 470, 560, 490].forEach((f, i) => playTone(f, 0.08, 'triangle', 0.06, i * 0.085)); };
+    const sfxKeys = () => { ensureAudioCtx(); for (let i = 0; i < 5; i++) playTone(760 + Math.random() * 240, 0.03, 'square', 0.025, i * 0.065); playTone(1760, 0.28, 'sine', 0.06, 0.36); };
+    const sfxPop = () => { ensureAudioCtx(); playTone(150 + Math.random() * 90, 0.14, 'triangle', 0.065); };
 
     /*************************************************************************
-     * 🧭 STAGE NAVIGATION
+     * STAGE 1 INTERACTIVE DOGHOUSE SNOOPY & WOODSTOCK
+     *************************************************************************/
+    const SNOOPY_MOVES = [
+      { cls: 'action-wave', text: 'Hey human! *wave wave*', sfx: sfxTweet },
+      { cls: 'action-wink', text: `Happy Birthday soon, ${CONFIG.name}!`, sfx: sfxChime },
+      { cls: 'action-laugh', text: 'HEE HEE! Good grief, that tickles!', sfx: sfxLaugh },
+      { cls: 'action-fly', text: 'Flying Ace patrol! Cake incoming!', sfx: sfxPop },
+      { cls: 'action-dance', text: '♪ Happy feet suppertime dance! ♪', sfx: sfxChime },
+      { cls: 'action-mystery', text: 'It was a dark and stormy birthday...', sfx: sfxKeys }
+    ];
+
+    const WOODSTOCK_MOVES = [
+      { cls: 'bird-wave', text: '*tiny wing wave hello!*', sfx: sfxTweet },
+      { cls: 'bird-wink', text: '*cheeky birthday wink!*', sfx: sfxTweet },
+      { cls: 'bird-fly', text: 'Wheee! Loop-de-loop above the roof!', sfx: sfxTweet },
+      { cls: 'bird-laugh', text: '|||| ||||! (*bird giggles*)', sfx: sfxLaugh },
+      { cls: 'bird-mystery', text: 'Master Chef Cupcake delivered! 🧁', sfx: sfxChime }
+    ];
+
+    (function wireDoghouse() {
+      const sEl = document.getElementById('dhSnoopy');
+      const bEl = document.getElementById('dhWoodstock');
+      const bubble = document.getElementById('dhBubble');
+      let sIdx = -1, bIdx = -1;
+
+      const doSnoopy = () => {
+        sIdx = (sIdx + 1) % SNOOPY_MOVES.length;
+        const m = SNOOPY_MOVES[sIdx];
+        sEl.classList.remove(...SNOOPY_MOVES.map(x => x.cls));
+        sEl.querySelectorAll('.p-scarf,.p-sparkle,.p-laugh,.p-notes,.p-typewriter,.p-goggles,.s-eye-wink').forEach(n => n.classList.add('hidden'));
+        sEl.querySelector('.s-eye-norm').classList.remove('hidden');
+        void sEl.offsetWidth;
+        sEl.classList.add(m.cls);
+        if (m.cls === 'action-wink') { sEl.querySelector('.s-eye-norm').classList.add('hidden'); sEl.querySelector('.s-eye-wink').classList.remove('hidden'); sEl.querySelector('.p-sparkle').classList.remove('hidden'); }
+        if (m.cls === 'action-laugh') sEl.querySelector('.p-laugh').classList.remove('hidden');
+        if (m.cls === 'action-fly') { sEl.querySelector('.p-scarf').classList.remove('hidden'); sEl.querySelector('.p-goggles').classList.remove('hidden'); }
+        if (m.cls === 'action-dance') sEl.querySelector('.p-notes').classList.remove('hidden');
+        if (m.cls === 'action-mystery') sEl.querySelector('.p-typewriter').classList.remove('hidden');
+        bubble.textContent = m.text;
+        m.sfx();
+      };
+
+      const doBird = () => {
+        bIdx = (bIdx + 1) % WOODSTOCK_MOVES.length;
+        const m = WOODSTOCK_MOVES[bIdx];
+        bEl.classList.remove(...WOODSTOCK_MOVES.map(x => x.cls));
+        bEl.querySelectorAll('.p-hat,.p-heart,.p-cupcake,.b-eye-wink').forEach(n => n.classList.add('hidden'));
+        bEl.querySelector('.b-eye-norm').classList.remove('hidden');
+        void bEl.offsetWidth;
+        bEl.classList.add(m.cls);
+        if (m.cls === 'bird-wink') { bEl.querySelector('.b-eye-norm').classList.add('hidden'); bEl.querySelector('.b-eye-wink').classList.remove('hidden'); bEl.querySelector('.p-heart').classList.remove('hidden'); }
+        if (m.cls === 'bird-mystery') { bEl.querySelector('.p-hat').classList.remove('hidden'); bEl.querySelector('.p-cupcake').classList.remove('hidden'); }
+        bubble.textContent = m.text;
+        m.sfx();
+      };
+
+      sEl.addEventListener('click', doSnoopy);
+      bEl.addEventListener('click', doBird);
+      sEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doSnoopy(); } });
+      bEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doBird(); } });
+    })();
+
+    /*************************************************************************
+     * STAGE 4 INTERACTIVE SNOOPY & WOODSTOCK DUO
+     *************************************************************************/
+    (function buildStage4Duo() {
+      const root = document.getElementById('stage4Duo');
+      root.innerHTML = `
+        <div class="char-col">
+          <div id="s4BubbleS" class="speech-bubble" style="max-width:210px;">Tap me for a birthday move!</div>
+          <div id="s4Snoopy" class="interactive-char" role="button" tabindex="0" aria-label="Tap Snoopy">
+            <svg viewBox="0 0 140 130" width="120" height="112" style="overflow:visible;">
+              <g class="s-body-wrap">
+                <path class="p-scarf hidden" d="M52 72 Q22 68 8 84 Q24 88 54 80 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="2.5"/>
+                <text class="p-sparkle hidden" x="14" y="34" font-size="18">✨</text>
+                <g class="p-laugh hidden" font-family="Impact" fill="#FFE082" font-size="15"><text x="6" y="34">HEE!</text><text x="98" y="30">HEE!</text></g>
+                <g class="p-notes hidden" fill="#FFE082" font-size="18"><text x="12" y="36">♪</text><text x="108" y="34">♫</text></g>
+                <ellipse cx="70" cy="92" rx="22" ry="24" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
+                <rect x="52" y="72" width="36" height="7" rx="3" fill="#D6382E" stroke="#1F1B18" stroke-width="2"/>
+                <g class="s-arm-left"><path d="M50 82 L28 66" stroke="#1F1B18" stroke-width="10" stroke-linecap="round"/><path d="M50 82 L28 66" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/></g>
+                <path d="M90 82 L112 68" stroke="#1F1B18" stroke-width="10" stroke-linecap="round"/><path d="M90 82 L112 68" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="58" cy="116" rx="11" ry="6" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+                <ellipse cx="82" cy="116" rx="11" ry="6" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+                <ellipse class="s-ear-l" cx="44" cy="54" rx="9" ry="18" fill="#1F1B18"/>
+                <ellipse class="s-ear-r" cx="96" cy="54" rx="9" ry="18" fill="#1F1B18"/>
+                <circle cx="70" cy="46" r="22" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
+                <circle cx="70" cy="50" r="4.5" fill="#1F1B18"/>
+                <g class="s-eye-norm"><circle cx="62" cy="40" r="2.6" fill="#1F1B18"/><circle cx="78" cy="40" r="2.6" fill="#1F1B18"/></g>
+                <g class="s-eye-wink hidden"><path d="M58 40 Q62 35 66 40" fill="none" stroke="#1F1B18" stroke-width="2.5"/><circle cx="78" cy="40" r="2.6" fill="#1F1B18"/></g>
+                <path d="M61 57 Q70 64 79 57" fill="none" stroke="#1F1B18" stroke-width="2.5" stroke-linecap="round"/>
+                <g class="p-typewriter hidden"><rect x="44" y="88" width="52" height="22" rx="4" fill="#90CAF9" stroke="#1F1B18" stroke-width="2.5"/><text x="70" y="103" text-anchor="middle" font-size="8" font-weight="800" fill="#1F1B18">CLACK!</text></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="char-col">
+          <div id="s4BubbleB" class="speech-bubble" style="max-width:190px;">Peep peep! Tap me!</div>
+          <div id="s4Bird" class="interactive-char" role="button" tabindex="0" aria-label="Tap Woodstock">
+            <svg viewBox="0 0 70 80" width="84" height="96" style="overflow:visible;">
+              <g class="b-body-wrap">
+                <g class="p-hat hidden"><path d="M20 22 Q16 6 28 8 Q35 0 42 8 Q54 6 50 22 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/><rect x="20" y="19" width="30" height="7" fill="#D6382E" stroke="#1F1B18" stroke-width="2"/></g>
+                <text class="p-heart hidden" x="6" y="18" font-size="15">💖</text>
+                <text class="p-cupcake hidden" x="20" y="76" font-size="20">🧁</text>
+                <line x1="29" y1="54" x2="26" y2="68" stroke="#FFE082" stroke-width="2.6"/>
+                <line x1="41" y1="54" x2="44" y2="68" stroke="#FFE082" stroke-width="2.6"/>
+                <circle cx="35" cy="40" r="17" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.8"/>
+                <path d="M31 23 L29 14 M35 22 L37 13 M40 24 L45 16" stroke="#FFD54F" stroke-width="2.6" stroke-linecap="round"/>
+                <polygon points="18,39 9,43 19,46" fill="#FFAB91" stroke="#1F1B18" stroke-width="2"/>
+                <circle class="b-eye-norm" cx="28" cy="36" r="2.4" fill="#1F1B18"/>
+                <path class="b-eye-wink hidden" d="M24 36 Q28 31 32 36" fill="none" stroke="#1F1B18" stroke-width="2.2"/>
+                <path class="b-wing" d="M35 37 Q49 31 48 46 Q40 50 35 37 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.3"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+      const sEl = document.getElementById('s4Snoopy');
+      const bEl = document.getElementById('s4Bird');
+      const sb = document.getElementById('s4BubbleS');
+      const bb = document.getElementById('s4BubbleB');
+      let si = -1, bi = -1;
+
+      sEl.addEventListener('click', () => {
+        si = (si + 1) % SNOOPY_MOVES.length;
+        const m = SNOOPY_MOVES[si];
+        sEl.classList.remove(...SNOOPY_MOVES.map(x => x.cls));
+        sEl.querySelectorAll('.p-scarf,.p-sparkle,.p-laugh,.p-notes,.p-typewriter,.s-eye-wink').forEach(n => n.classList.add('hidden'));
+        sEl.querySelector('.s-eye-norm').classList.remove('hidden');
+        void sEl.offsetWidth;
+        sEl.classList.add(m.cls);
+        if (m.cls === 'action-wink') { sEl.querySelector('.s-eye-norm').classList.add('hidden'); sEl.querySelector('.s-eye-wink').classList.remove('hidden'); sEl.querySelector('.p-sparkle').classList.remove('hidden'); }
+        if (m.cls === 'action-laugh') sEl.querySelector('.p-laugh').classList.remove('hidden');
+        if (m.cls === 'action-fly') sEl.querySelector('.p-scarf').classList.remove('hidden');
+        if (m.cls === 'action-dance') sEl.querySelector('.p-notes').classList.remove('hidden');
+        if (m.cls === 'action-mystery') sEl.querySelector('.p-typewriter').classList.remove('hidden');
+        sb.textContent = m.text;
+        m.sfx();
+      });
+
+      bEl.addEventListener('click', () => {
+        bi = (bi + 1) % WOODSTOCK_MOVES.length;
+        const m = WOODSTOCK_MOVES[bi];
+        bEl.classList.remove(...WOODSTOCK_MOVES.map(x => x.cls));
+        bEl.querySelectorAll('.p-hat,.p-heart,.p-cupcake,.b-eye-wink').forEach(n => n.classList.add('hidden'));
+        bEl.querySelector('.b-eye-norm').classList.remove('hidden');
+        void bEl.offsetWidth;
+        bEl.classList.add(m.cls);
+        if (m.cls === 'bird-wink') { bEl.querySelector('.b-eye-norm').classList.add('hidden'); bEl.querySelector('.b-eye-wink').classList.remove('hidden'); bEl.querySelector('.p-heart').classList.remove('hidden'); }
+        if (m.cls === 'bird-mystery') { bEl.querySelector('.p-hat').classList.remove('hidden'); bEl.querySelector('.p-cupcake').classList.remove('hidden'); }
+        bb.textContent = m.text;
+        m.sfx();
+      });
+    })();
+
+    /*************************************************************************
+     * STAGE NAVIGATION WITH STRICT CANVAS & LOOP CLEANUP
      *************************************************************************/
     let currentStage = 1;
 
     function goToStage(num) {
+      // Stop any running canvas loops cleanly before switching
+      stopGameLoop();
+      stopFireworks();
+      closeCurtains(true);
+
       currentStage = num;
       document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById('stage' + num);
-      target.classList.add('active');
+      const stageIds = { 1: 'stage-welcome', 2: 'stage-game', 3: 'stage-puzzle', 4: 'stage-finale' };
+      document.getElementById(stageIds[num]).classList.add('active');
 
-      // Update paw progress
-      document.querySelectorAll('.paw-step').forEach(p => {
-        const s = Number(p.dataset.step);
-        p.classList.toggle('opacity-100', s <= num);
-        p.classList.toggle('scale-110', s === num);
-        p.classList.toggle('opacity-30', s > num);
+      document.querySelectorAll('.prog-paw').forEach(p => {
+        const s = Number(p.dataset.s);
+        p.style.opacity = s <= num ? '1' : '0.3';
+        p.style.transform = s === num ? 'scale(1.15)' : 'scale(1)';
       });
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
       if (num === 4) {
-        document.body.classList.add('night-mode');
+        document.body.classList.add('finale-mode');
+        initStarField();
         startFireworks();
-        if (soundEnabled) playHappyBirthdayMusicBox();
-        spawnVolley();
+        launchVolley(8);
       } else {
-        document.body.classList.remove('night-mode');
-        stopFireworks();
-        stopMelody();
+        document.body.classList.remove('finale-mode');
       }
 
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (num === 2) initGame();
-      if (num === 3) initPuzzle();
+      if (num === 3) initWordSearch();
     }
 
-    /*************************************************************************
-     * 1️⃣ STAGE 1: WELCOME & EASTER EGG
-     *************************************************************************/
-    let eggIdx = 0;
-    function triggerEasterEgg() {
-      initAudio();
-      if (soundEnabled) playChirp();
-      const bubble = document.getElementById('eggBubble');
-      bubble.textContent = CONFIG.easterEggQuotes[eggIdx % CONFIG.easterEggQuotes.length];
-      eggIdx++;
-      bubble.classList.remove('hidden');
-      bubble.classList.remove('animate-pop');
-      void bubble.offsetWidth;
-      bubble.classList.add('animate-pop');
-    }
-    document.getElementById('easterBird').addEventListener('click', triggerEasterEgg);
-    document.getElementById('doghouseGroup').addEventListener('click', triggerEasterEgg);
-
-    document.getElementById('startAdventureBtn').addEventListener('click', () => {
-      initAudio();
-      if (soundEnabled) playChime();
-      goToStage(2);
-    });
+    document.getElementById('startGameBtn').addEventListener('click', () => { sfxChime(); goToStage(2); });
+    document.getElementById('skipGameBtn').addEventListener('click', () => goToStage(3));
+    document.getElementById('openPuzzleBtn').addEventListener('click', () => goToStage(3));
+    document.getElementById('playAgainBtn').addEventListener('click', () => initGame());
+    document.getElementById('launchFinaleNowBtn').addEventListener('click', () => goToStage(4));
+    document.getElementById('replayBtn').addEventListener('click', () => goToStage(1));
 
     /*************************************************************************
-     * 2️⃣ STAGE 2: BEAGLE BOUNCE (Forgiving Block & Ball Game)
+     * STAGE 2: BEAGLE BOUNCE (FORGIVING BRICK-BREAKER MINI-GAME)
      *************************************************************************/
-    const gCanvas = document.getElementById('gameCanvas');
-    const gCtx = gCanvas.getContext('2d');
-    let gameAnimId = null;
+    const gameCanvas = document.getElementById('gameCanvas');
+    const gameCtx = gameCanvas ? gameCanvas.getContext('2d') : null;
+    const GW = gameCanvas ? gameCanvas.width : 600;
+    const GH = gameCanvas ? gameCanvas.height : 390;
+
+    const PADDLE_W = 108;
+    const PADDLE_H = 14;
+    const PADDLE_Y = GH - 34;
+    const BALL_R = 8;
+    const BRICK_ROWS = 4;
+    const BRICK_COLS = 6;
+    const BRICK_COLORS = ['#D6382E', '#FFD54F', '#90CAF9', '#8AD19A'];
+    const GAME_CHEERS = [
+      '🐾 You got this!',
+      '✨ Nice bounce!',
+      '🐶 Beagle power!',
+      '🎉 Good grief, great shot!',
+      '❤️ Every try counts!'
+    ];
+
+    let gameRaf = null;
     let gameRunning = false;
-    let gameOverState = false;
-    let ballWaiting = true;
-    let lives = 5;
-    let score = 0;
-    let paddle = { w: 120, h: 16, x: 240, y: 365 };
-    let ball = { x: 300, y: 350, r: 9, dx: 3.1, dy: -3.2 };
+    let gameFinished = false;
+    let gameLives = 5;
+    let clearedBricks = 0;
+    let paddleX = (GW - PADDLE_W) / 2;
+    let ballDocked = true;
+    let ball = { x: GW / 2, y: PADDLE_Y - BALL_R - 2, vx: 0, vy: 0 };
     let bricks = [];
-    let gParticles = [];
-    const keys = { left: false, right: false };
+    const gameKeys = { left: false, right: false };
 
-    function initGame() {
-      if (gameAnimId) cancelAnimationFrame(gameAnimId);
-      lives = 5;
-      score = 0;
-      gameOverState = false;
-      gameRunning = true;
-      ballWaiting = true;
-      paddle.x = (gCanvas.width - paddle.w) / 2;
-      ball.x = paddle.x + paddle.w / 2;
-      ball.y = paddle.y - ball.r - 2;
-      ball.dx = (Math.random() > 0.5 ? 1 : -1) * 3.1;
-      ball.dy = -3.2;
-      gParticles = [];
+    function renderGameHud(customCheer = null) {
+      const livesEl = document.getElementById('gameLivesEl');
+      const clearedEl = document.getElementById('gameClearedEl');
+      const totalEl = document.getElementById('gameTotalEl');
+      const cheerEl = document.getElementById('gameCheerEl');
 
-      const colors = ['#D93829', '#F6C945', '#8ECAE6', '#F4978E', '#84C7A6'];
+      livesEl.textContent = 'Balls: ' + (gameLives > 0 ? '⚾'.repeat(gameLives) : '0');
+      clearedEl.textContent = String(clearedBricks);
+      totalEl.textContent = String(bricks.length || BRICK_ROWS * BRICK_COLS);
+      if (customCheer) cheerEl.textContent = customCheer;
+    }
+
+    function buildBricks() {
       bricks = [];
-      const rows = 4, cols = 7;
-      const bW = 72, bH = 26, pad = 9, offsetX = 21, offsetY = 34;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
+      const padX = 28;
+      const gap = 10;
+      const topY = 38;
+      const bw = (GW - padX * 2 - gap * (BRICK_COLS - 1)) / BRICK_COLS;
+      const bh = 24;
+      for (let r = 0; r < BRICK_ROWS; r++) {
+        for (let c = 0; c < BRICK_COLS; c++) {
           bricks.push({
-            x: offsetX + c * (bW + pad),
-            y: offsetY + r * (bH + pad),
-            w: bW, h: bH,
-            color: colors[r % colors.length],
-            alive: true
+            x: padX + c * (bw + gap),
+            y: topY + r * (bh + gap),
+            w: bw,
+            h: bh,
+            color: BRICK_COLORS[r % BRICK_COLORS.length],
+            active: true
           });
         }
       }
-      document.getElementById('gameEndOverlay').classList.add('hidden');
-      document.getElementById('launchPrompt').classList.remove('hidden');
-      updateGameHUD();
-      gameLoop();
     }
 
-    function updateGameHUD() {
-      document.getElementById('livesDisplay').innerHTML = '🦴'.repeat(lives) + '<span class="opacity-25">' + '🦴'.repeat(Math.max(0, 5 - lives)) + '</span>';
-      document.getElementById('scoreDisplay').textContent = score;
-      document.getElementById('bricksDisplay').textContent = bricks.filter(b => b.alive).length;
+    function resetBallOnPaddle() {
+      ballDocked = true;
+      ball.x = paddleX + PADDLE_W / 2;
+      ball.y = PADDLE_Y - BALL_R - 2;
+      ball.vx = 0;
+      ball.vy = 0;
+      document.getElementById('launchOverlay').classList.remove('hidden');
     }
 
-    function spawnBrickParticles(x, y, color) {
-      for (let i = 0; i < 8; i++) {
-        gParticles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 5,
-          vy: (Math.random() - 0.5) * 5,
-          life: 1,
-          color
-        });
-      }
+    function launchBall() {
+      if (!gameRunning || gameFinished || !ballDocked) return;
+      ballDocked = false;
+      ball.vx = (Math.random() > 0.5 ? 1 : -1) * (2.4 + Math.random() * 0.9);
+      ball.vy = -4.3;
+      document.getElementById('launchOverlay').classList.add('hidden');
+      ensureAudioCtx();
+      playTone(440, 0.08, 'triangle', 0.05);
     }
 
-    function triggerGameEnd() {
-      gameOverState = true;
+    function stopGameLoop() {
       gameRunning = false;
-      document.getElementById('launchPrompt').classList.add('hidden');
-      document.getElementById('gameEndOverlay').classList.remove('hidden');
-      if (soundEnabled) playChime();
+      if (gameRaf !== null) {
+        cancelAnimationFrame(gameRaf);
+        gameRaf = null;
+      }
+      gameKeys.left = false;
+      gameKeys.right = false;
+    }
+
+    function finishGame(won) {
+      stopGameLoop();
+      gameFinished = true;
+      document.getElementById('launchOverlay').classList.add('hidden');
+      document.getElementById('postGameOverlay').classList.remove('hidden');
+      renderGameHud(won ? '🎆 Amazing clear!' : '❤️ Well tried!');
+      sfxChime();
+    }
+
+    function drawGame() {
+      if (!gameCtx) return;
+      gameCtx.clearRect(0, 0, GW, GH);
+
+      // Draw colorful Sunday-comic bricks
+      bricks.forEach(b => {
+        if (!b.active) return;
+        gameCtx.fillStyle = b.color;
+        gameCtx.strokeStyle = '#1F1B18';
+        gameCtx.lineWidth = 2.5;
+        gameCtx.beginPath();
+        gameCtx.roundRect(b.x, b.y, b.w, b.h, 6);
+        gameCtx.fill();
+        gameCtx.stroke();
+
+        // Top gloss highlight
+        gameCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        gameCtx.fillRect(b.x + 6, b.y + 4, b.w - 12, 4);
+      });
+
+      // Draw doghouse-red paddle
+      gameCtx.fillStyle = '#D6382E';
+      gameCtx.strokeStyle = '#1F1B18';
+      gameCtx.lineWidth = 3;
+      gameCtx.beginPath();
+      gameCtx.roundRect(paddleX, PADDLE_Y, PADDLE_W, PADDLE_H, 7);
+      gameCtx.fill();
+      gameCtx.stroke();
+
+      gameCtx.fillStyle = '#FFF8E7';
+      gameCtx.fillRect(paddleX + 12, PADDLE_Y + 4, PADDLE_W - 24, 3);
+
+      // Draw ball
+      gameCtx.fillStyle = '#FFFFFF';
+      gameCtx.strokeStyle = '#1F1B18';
+      gameCtx.lineWidth = 2.5;
+      gameCtx.beginPath();
+      gameCtx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
+      gameCtx.fill();
+      gameCtx.stroke();
+
+      gameCtx.strokeStyle = '#D6382E';
+      gameCtx.lineWidth = 1.5;
+      gameCtx.beginPath();
+      gameCtx.arc(ball.x - 3, ball.y, BALL_R * 0.6, -0.7, 0.7);
+      gameCtx.stroke();
+    }
+
+    function updateGame() {
+      // Keyboard paddle steering
+      if (gameKeys.left) paddleX -= 7;
+      if (gameKeys.right) paddleX += 7;
+      paddleX = Math.max(4, Math.min(GW - PADDLE_W - 4, paddleX));
+
+      if (ballDocked) {
+        ball.x = paddleX + PADDLE_W / 2;
+        ball.y = PADDLE_Y - BALL_R - 2;
+        return;
+      }
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      // Side walls
+      if (ball.x - BALL_R <= 0) {
+        ball.x = BALL_R;
+        ball.vx = Math.abs(ball.vx);
+        playTone(300, 0.05, 'sine', 0.035);
+      } else if (ball.x + BALL_R >= GW) {
+        ball.x = GW - BALL_R;
+        ball.vx = -Math.abs(ball.vx);
+        playTone(300, 0.05, 'sine', 0.035);
+      }
+
+      // Ceiling
+      if (ball.y - BALL_R <= 0) {
+        ball.y = BALL_R;
+        ball.vy = Math.abs(ball.vy);
+        playTone(340, 0.05, 'sine', 0.035);
+      }
+
+      // Paddle collision
+      if (
+        ball.vy > 0 &&
+        ball.y + BALL_R >= PADDLE_Y &&
+        ball.y - BALL_R <= PADDLE_Y + PADDLE_H &&
+        ball.x + BALL_R >= paddleX &&
+        ball.x - BALL_R <= paddleX + PADDLE_W
+      ) {
+        const rel = (ball.x - (paddleX + PADDLE_W / 2)) / (PADDLE_W / 2);
+        ball.y = PADDLE_Y - BALL_R;
+        ball.vx = Math.max(-5.2, Math.min(5.2, rel * 4.8));
+        ball.vy = -Math.max(3.8, Math.abs(ball.vy));
+        playTone(460, 0.07, 'triangle', 0.045);
+      }
+
+      // Brick collisions
+      for (let i = 0; i < bricks.length; i++) {
+        const b = bricks[i];
+        if (!b.active) continue;
+        if (
+          ball.x + BALL_R >= b.x &&
+          ball.x - BALL_R <= b.x + b.w &&
+          ball.y + BALL_R >= b.y &&
+          ball.y - BALL_R <= b.y + b.h
+        ) {
+          b.active = false;
+          clearedBricks++;
+          const overlapLeft = (ball.x + BALL_R) - b.x;
+          const overlapRight = (b.x + b.w) - (ball.x - BALL_R);
+          const overlapTop = (ball.y + BALL_R) - b.y;
+          const overlapBottom = (b.y + b.h) - (ball.y - BALL_R);
+          const minOverlapX = Math.min(overlapLeft, overlapRight);
+          const minOverlapY = Math.min(overlapTop, overlapBottom);
+          if (minOverlapX < minOverlapY) ball.vx = -ball.vx;
+          else ball.vy = -ball.vy;
+
+          // Prevent overly flat bounces
+          if (Math.abs(ball.vy) < 2) ball.vy = ball.vy < 0 ? -2.2 : 2.2;
+
+          playTone(520 + clearedBricks * 16, 0.08, 'sine', 0.05);
+          renderGameHud(GAME_CHEERS[clearedBricks % GAME_CHEERS.length]);
+
+          if (clearedBricks >= bricks.length) {
+            drawGame();
+            finishGame(true);
+            return;
+          }
+          break;
+        }
+      }
+
+      // Missed bottom
+      if (ball.y - BALL_R > GH) {
+        gameLives--;
+        if (gameLives <= 0) {
+          renderGameHud('❤️ Great effort!');
+          finishGame(false);
+          return;
+        }
+        renderGameHud('🐾 Still plenty of tries!');
+        sfxPop();
+        resetBallOnPaddle();
+      }
     }
 
     function gameLoop() {
-      if (!gameRunning) return;
-      gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
-
-      // Keyboard paddle movement
-      if (keys.left) paddle.x -= 6.5;
-      if (keys.right) paddle.x += 6.5;
-      paddle.x = Math.max(4, Math.min(gCanvas.width - paddle.w - 4, paddle.x));
-
-      // Draw bricks
-      bricks.forEach(b => {
-        if (!b.alive) return;
-        gCtx.fillStyle = b.color;
-        gCtx.strokeStyle = '#1E1E1E';
-        gCtx.lineWidth = 2.5;
-        gCtx.beginPath();
-        gCtx.roundRect(b.x, b.y, b.w, b.h, 7);
-        gCtx.fill();
-        gCtx.stroke();
-        // Cute comic highlight stripe
-        gCtx.fillStyle = 'rgba(255,255,255,0.45)';
-        gCtx.fillRect(b.x + 8, b.y + 5, b.w - 16, 4);
-      });
-
-      // Draw paddle
-      gCtx.fillStyle = '#D93829';
-      gCtx.strokeStyle = '#1E1E1E';
-      gCtx.lineWidth = 3;
-      gCtx.beginPath();
-      gCtx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 9);
-      gCtx.fill();
-      gCtx.stroke();
-
-      // Ball physics
-      if (ballWaiting) {
-        ball.x = paddle.x + paddle.w / 2;
-        ball.y = paddle.y - ball.r - 2;
-      } else {
-        ball.x += ball.dx;
-        ball.y += ball.dy;
-
-        // Walls
-        if (ball.x - ball.r <= 0 || ball.x + ball.r >= gCanvas.width) {
-          ball.dx *= -1;
-          playTone(320, 0.05, 'triangle', 0.04);
-        }
-        if (ball.y - ball.r <= 0) {
-          ball.dy *= -1;
-          playTone(360, 0.05, 'triangle', 0.04);
-        }
-
-        // Paddle collision
-        if (ball.dy > 0 && ball.y + ball.r >= paddle.y && ball.y - ball.r <= paddle.y + paddle.h &&
-            ball.x >= paddle.x - 4 && ball.x <= paddle.x + paddle.w + 4) {
-          const hitPos = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
-          ball.dx = hitPos * 4.2;
-          ball.dy = -Math.abs(ball.dy);
-          playTone(440, 0.06, 'triangle', 0.05);
-        }
-
-        // Brick collision
-        for (const b of bricks) {
-          if (!b.alive) continue;
-          if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
-              ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-            b.alive = false;
-            ball.dy *= -1;
-            score += 10;
-            spawnBrickParticles(b.x + b.w / 2, b.y + b.h / 2, b.color);
-            playTone(580 + Math.random() * 140, 0.08, 'sine', 0.06);
-            updateGameHUD();
-            break;
-          }
-        }
-
-        // Check win
-        if (bricks.every(b => !b.alive)) {
-          triggerGameEnd();
-          return;
-        }
-
-        // Fell below paddle
-        if (ball.y - ball.r > gCanvas.height) {
-          lives--;
-          playTone(190, 0.16, 'sawtooth', 0.04);
-          updateGameHUD();
-          if (lives <= 0) {
-            triggerGameEnd();
-            return;
-          }
-          ballWaiting = true;
-          document.getElementById('launchPrompt').classList.remove('hidden');
-        }
+      if (!gameRunning || currentStage !== 2) return;
+      try {
+        updateGame();
+        if (gameRunning) drawGame();
+      } catch (err) {
+        console.error('Beagle Bounce loop error:', err);
+        stopGameLoop();
+        return;
       }
-
-      // Draw Ball
-      gCtx.fillStyle = '#FFFFFF';
-      gCtx.strokeStyle = '#1E1E1E';
-      gCtx.lineWidth = 2.5;
-      gCtx.beginPath();
-      gCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      gCtx.fill();
-      gCtx.stroke();
-
-      // Draw Particles
-      for (let i = gParticles.length - 1; i >= 0; i--) {
-        const p = gParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.04;
-        if (p.life <= 0) { gParticles.splice(i, 1); continue; }
-        gCtx.globalAlpha = p.life;
-        gCtx.fillStyle = p.color;
-        gCtx.beginPath();
-        gCtx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        gCtx.fill();
-        gCtx.globalAlpha = 1;
-      }
-
-      gameAnimId = requestAnimationFrame(gameLoop);
+      if (gameRunning) gameRaf = requestAnimationFrame(gameLoop);
     }
 
     function movePaddleToClientX(clientX) {
-      const rect = gCanvas.getBoundingClientRect();
-      const scaleX = gCanvas.width / rect.width;
-      const x = (clientX - rect.left) * scaleX;
-      paddle.x = Math.max(4, Math.min(gCanvas.width - paddle.w - 4, x - paddle.w / 2));
+      if (!gameCanvas) return;
+      const rect = gameCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const scaledX = ((clientX - rect.left) / rect.width) * GW;
+      paddleX = Math.max(4, Math.min(GW - PADDLE_W - 4, scaledX - PADDLE_W / 2));
     }
 
-    gCanvas.addEventListener('mousemove', e => movePaddleToClientX(e.clientX));
-    gCanvas.addEventListener('touchmove', e => {
-      if (e.touches[0]) { e.preventDefault(); movePaddleToClientX(e.touches[0].clientX); }
-    }, { passive: false });
-    gCanvas.addEventListener('click', () => {
-      if (ballWaiting && !gameOverState) {
-        ballWaiting = false;
-        document.getElementById('launchPrompt').classList.add('hidden');
+    if (gameCanvas) {
+      gameCanvas.addEventListener('pointermove', (e) => {
+        if (currentStage !== 2 || !gameRunning) return;
+        movePaddleToClientX(e.clientX);
+      });
+      gameCanvas.addEventListener('pointerdown', (e) => {
+        if (currentStage !== 2 || !gameRunning) return;
+        movePaddleToClientX(e.clientX);
+        launchBall();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (currentStage !== 2) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        gameKeys.left = true;
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        gameKeys.right = true;
+      } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') {
+        if (ballDocked && gameRunning) {
+          e.preventDefault();
+          launchBall();
+        }
       }
     });
-    gCanvas.addEventListener('touchstart', e => {
-      if (e.touches[0]) movePaddleToClientX(e.touches[0].clientX);
-      if (ballWaiting && !gameOverState) {
-        ballWaiting = false;
-        document.getElementById('launchPrompt').classList.add('hidden');
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') gameKeys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') gameKeys.right = false;
+    });
+
+    function initGame() {
+      try {
+        stopGameLoop();
+        gameFinished = false;
+        gameLives = 5;
+        clearedBricks = 0;
+        paddleX = (GW - PADDLE_W) / 2;
+        document.getElementById('postGameOverlay').classList.add('hidden');
+        buildBricks();
+        resetBallOnPaddle();
+        renderGameHud('🐾 You got this!');
+        gameRunning = true;
+        drawGame();
+        gameRaf = requestAnimationFrame(gameLoop);
+      } catch (err) {
+        console.error('Failed to initialize Beagle Bounce:', err);
       }
-    }, { passive: true });
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
-      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
-    });
-    window.addEventListener('keyup', e => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-    });
-
-    document.getElementById('toPuzzleBtn').addEventListener('click', () => goToStage(3));
-    document.getElementById('skipToPuzzleLink').addEventListener('click', () => goToStage(3));
+    }
 
     /*************************************************************************
-     * 3️⃣ STAGE 3: 11x11 WORD-MARK PUZZLE (HAPPY, BDAY, ALEXANDRA)
+     * STAGE 3: 10×10 WORD SEARCH (RANDOM PLACEMENT + DRAG & TWO-TAP)
      *************************************************************************/
-    const GRID_SIZE = 11;
-    const TARGET_WORDS = [
-      { word: 'HAPPY',     r: 2, c: 2, dr: 0, dc: 1 },
-      { word: 'BDAY',      r: 4, c: 5, dr: 1, dc: 0 },
-      { word: 'ALEXANDRA', r: 8, c: 1, dr: 0, dc: 1 }
-    ];
-    let gridData = [];
-    let foundWords = new Set();
-    let dragStart = null;
-    let selectedCells = [];
-    let firstClickCell = null;
+    const WS_SIZE = CONFIG.wordSearch.gridSize || 10;
+    const WS_WORDS = CONFIG.wordSearch.keywords;
+    const WS_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-    function initPuzzle() {
-      foundWords.clear();
-      dragStart = null;
-      selectedCells = [];
-      firstClickCell = null;
-      document.getElementById('puzzleCheer').textContent = 'Find all 3 words to unlock your surprise! 🐾';
-      document.querySelectorAll('.clue-stamp').forEach(el => el.classList.add('opacity-25'));
+    let wsGrid = [];
+    let wsPlacements = new Map(); // id -> { word, cells: [[r,c], ...], color }
+    let wsFound = new Set();
+    let wsAutoTimer = null;
 
-      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      gridData = Array.from({ length: GRID_SIZE }, () =>
-        Array.from({ length: GRID_SIZE }, () => alphabet[Math.floor(Math.random() * alphabet.length)])
-      );
+    // Selection state (supports both pointer drag and two-tap)
+    let wsDragging = false;
+    let wsAnchor = null;       // [r, c]
+    let wsPreviewCells = [];   // [[r, c], ...]
 
-      TARGET_WORDS.forEach(({ word, r, c, dr, dc }) => {
-        for (let i = 0; i < word.length; i++) {
-          gridData[r + i * dr][c + i * dc] = word[i];
-        }
-      });
-
-      const container = document.getElementById('puzzleGrid');
-      container.innerHTML = '';
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const cell = document.createElement('div');
-          cell.className = 'puzzle-cell';
-          cell.textContent = gridData[r][c];
-          cell.dataset.r = r;
-          cell.dataset.c = c;
-          container.appendChild(cell);
+    function wsHasAccidentalDuplicate(grid, word) {
+      let count = 0;
+      const rev = word.split('').reverse().join('');
+      const dirs = [[0, 1], [1, 0]];
+      for (let r = 0; r < WS_SIZE; r++) {
+        for (let c = 0; c < WS_SIZE; c++) {
+          for (const [dr, dc] of dirs) {
+            const er = r + dr * (word.length - 1);
+            const ec = c + dc * (word.length - 1);
+            if (er < 0 || er >= WS_SIZE || ec < 0 || ec >= WS_SIZE) continue;
+            let s = '';
+            for (let i = 0; i < word.length; i++) s += grid[r + dr * i][c + dc * i];
+            if (s === word || s === rev) count++;
+          }
         }
       }
+      return count > 1;
     }
 
-    function getCellEl(r, c) {
-      return document.querySelector(`.puzzle-cell[data-r="${r}"][data-c="${c}"]`);
+    function generateWordSearchBoard() {
+      const grid = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(''));
+      const placed = new Map();
+      // Place longest word first so it always has maximum room
+      const ordered = [...WS_WORDS].sort((a, b) => b.word.length - a.word.length);
+
+      let allPlaced = true;
+      for (const item of ordered) {
+        let ok = false;
+        for (let attempt = 0; attempt < 180; attempt++) {
+          const horiz = Math.random() < 0.5;
+          const dr = horiz ? 0 : 1;
+          const dc = horiz ? 1 : 0;
+          const maxR = horiz ? WS_SIZE - 1 : WS_SIZE - item.word.length;
+          const maxC = horiz ? WS_SIZE - item.word.length : WS_SIZE - 1;
+          const sr = Math.floor(Math.random() * (maxR + 1));
+          const sc = Math.floor(Math.random() * (maxC + 1));
+
+          let fits = true;
+          const cells = [];
+          for (let i = 0; i < item.word.length; i++) {
+            const rr = sr + dr * i;
+            const cc = sc + dc * i;
+            const ch = grid[rr][cc];
+            if (ch !== '' && ch !== item.word[i]) { fits = false; break; }
+            cells.push([rr, cc]);
+          }
+          if (fits) {
+            cells.forEach(([rr, cc], i) => { grid[rr][cc] = item.word[i]; });
+            placed.set(item.id, { ...item, cells });
+            ok = true;
+            break;
+          }
+        }
+        if (!ok) { allPlaced = false; break; }
+      }
+
+      // Guaranteed non-overlapping fallback layout
+      if (!allPlaced) {
+        for (let r = 0; r < WS_SIZE; r++) grid[r].fill('');
+        placed.clear();
+        const fallback = [
+          { id: 'alexandra', r: 1, c: 0, dr: 0, dc: 1 },
+          { id: 'happy', r: 4, c: 2, dr: 0, dc: 1 },
+          { id: 'bday', r: 7, c: 5, dr: 0, dc: 1 }
+        ];
+        fallback.forEach(fb => {
+          const item = WS_WORDS.find(w => w.id === fb.id);
+          const cells = [];
+          for (let i = 0; i < item.word.length; i++) {
+            const rr = fb.r + fb.dr * i;
+            const cc = fb.c + fb.dc * i;
+            grid[rr][cc] = item.word[i];
+            cells.push([rr, cc]);
+          }
+          placed.set(item.id, { ...item, cells });
+        });
+      }
+
+      // Fill empty cells with random A-Z, guarding against accidental duplicates
+      for (let r = 0; r < WS_SIZE; r++) {
+        for (let c = 0; c < WS_SIZE; c++) {
+          if (grid[r][c] !== '') continue;
+          let picked = WS_ALPHABET[Math.floor(Math.random() * WS_ALPHABET.length)];
+          for (let t = 0; t < 12; t++) {
+            const ch = WS_ALPHABET[Math.floor(Math.random() * WS_ALPHABET.length)];
+            grid[r][c] = ch;
+            const dup = WS_WORDS.some(w => wsHasAccidentalDuplicate(grid, w.word));
+            if (!dup) { picked = ch; break; }
+          }
+          grid[r][c] = picked;
+        }
+      }
+
+      wsGrid = grid;
+      wsPlacements = placed;
     }
 
-    function clearSelection() {
-      selectedCells.forEach(({ r, c }) => {
-        const el = getCellEl(r, c);
-        if (el) el.classList.remove('selected');
-      });
-      selectedCells = [];
-    }
-
-    function computeLine(r1, c1, r2, c2) {
-      const dr = r2 - r1, dc = c2 - c1;
+    function getLineCells(a, b) {
+      if (!a || !b) return [];
+      const [r1, c1] = a;
+      const [r2, c2] = b;
+      const dr = r2 - r1;
+      const dc = c2 - c1;
+      if (dr === 0 && dc === 0) return [[r1, c1]];
       if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [];
       const steps = Math.max(Math.abs(dr), Math.abs(dc));
       const sr = dr === 0 ? 0 : dr / Math.abs(dr);
       const sc = dc === 0 ? 0 : dc / Math.abs(dc);
-      const cells = [];
-      for (let i = 0; i <= steps; i++) cells.push({ r: r1 + i * sr, c: c1 + i * sc });
-      return cells;
+      const out = [];
+      for (let i = 0; i <= steps; i++) out.push([r1 + sr * i, c1 + sc * i]);
+      return out;
     }
 
-    function checkSelection(cells) {
-      if (cells.length < 2) return false;
-      const forward = cells.map(({ r, c }) => gridData[r][c]).join('');
-      const backward = forward.split('').reverse().join('');
-      const match = TARGET_WORDS.find(t => !foundWords.has(t.word) && (t.word === forward || t.word === backward));
-      if (!match) return false;
-
-      foundWords.add(match.word);
-      cells.forEach(({ r, c }) => {
-        const el = getCellEl(r, c);
-        el.classList.remove('selected', 'animate-hint');
-        el.classList.add('found-' + match.word);
+    function clearWsPreview() {
+      document.querySelectorAll('.ws-cell.preview, .ws-cell.anchor').forEach(el => {
+        el.classList.remove('preview', 'anchor');
       });
-      const card = document.getElementById('clueCard-' + match.word);
-      card.querySelector('.clue-stamp').classList.remove('opacity-25');
-      card.classList.add('bg-[#FFF3B0]');
-
-      playChime();
-      const cheers = ['Woohoo! One down! 🐾', 'You\'re flying through this! ✈️', 'All 3 found!! 🎉'];
-      document.getElementById('puzzleCheer').textContent = cheers[Math.min(foundWords.size - 1, 2)];
-
-      if (foundWords.size === TARGET_WORDS.length) {
-        const banner = document.getElementById('puzzleCompleteBanner');
-        banner.classList.remove('hidden');
-        setTimeout(() => {
-          banner.classList.add('hidden');
-          goToStage(4);
-        }, 1250);
-      }
-      return true;
+      wsPreviewCells = [];
     }
 
-    const pGrid = document.getElementById('puzzleGrid');
-    pGrid.addEventListener('pointerdown', e => {
-      const cell = e.target.closest('.puzzle-cell');
-      if (!cell) return;
-      const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+    function showWsPreview(cells, isAnchorOnly = false) {
+      clearWsPreview();
+      wsPreviewCells = cells;
+      cells.forEach(([r, c]) => {
+        const el = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+        if (el) el.classList.add(isAnchorOnly ? 'anchor' : 'preview');
+      });
+    }
 
-      // Support click-first then click-last
-      if (firstClickCell) {
-        const line = computeLine(firstClickCell.r, firstClickCell.c, r, c);
-        if (line.length > 1 && checkSelection(line)) {
-          firstClickCell = null;
-          clearSelection();
-          return;
+    function spawnWsBurst() {
+      const panel = document.getElementById('wsPanel');
+      const colors = ['#FFD54F', '#D6382E', '#81D4FA', '#FFAB91', '#8AD19A'];
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'ws-burst';
+        const angle = (Math.PI * 2 * i) / 16;
+        const dist = 42 + Math.random() * 58;
+        dot.style.left = '50%';
+        dot.style.top = '45%';
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        panel.appendChild(dot);
+        setTimeout(() => dot.remove(), 700);
+      }
+    }
+
+    function checkWsSelection(cells) {
+      if (!cells || cells.length < 2) return false;
+      const forward = cells.map(([r, c]) => wsGrid[r][c]).join('');
+      const backward = forward.split('').reverse().join('');
+
+      for (const item of WS_WORDS) {
+        if (wsFound.has(item.id)) continue;
+        if (forward === item.word || backward === item.word) {
+          wsFound.add(item.id);
+          cells.forEach(([r, c]) => {
+            const el = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+            if (el) el.classList.add(`found-${item.id}`);
+          });
+          document.getElementById('wsToast').textContent = `Found ${item.word}! 🎉`;
+          spawnWsBurst();
+          sfxChime();
+          updateWsBankAndProgress();
+
+          if (wsFound.size === WS_WORDS.length) {
+            document.getElementById('wsCompleteBanner').classList.remove('hidden');
+            wsAutoTimer = setTimeout(() => {
+              if (currentStage === 3) goToStage(4);
+            }, 1350);
+          }
+          return true;
         }
       }
-      firstClickCell = { r, c };
-      dragStart = { r, c };
-      clearSelection();
-      selectedCells = [{ r, c }];
-      cell.classList.add('selected');
-    });
+      return false;
+    }
 
-    pGrid.addEventListener('pointermove', e => {
-      if (!dragStart) return;
-      const el = document.elementFromPoint(e.clientX, e.clientY);
-      const cell = el ? el.closest('.puzzle-cell') : null;
-      if (!cell) return;
-      const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
-      const line = computeLine(dragStart.r, dragStart.c, r, c);
-      if (line.length) {
-        clearSelection();
-        selectedCells = line;
-        selectedCells.forEach(p => getCellEl(p.r, p.c)?.classList.add('selected'));
+    function updateWsBankAndProgress() {
+      document.getElementById('wsProgressBadge').textContent = `${wsFound.size} / ${WS_WORDS.length} words found`;
+      const bank = document.getElementById('wsBank');
+      bank.innerHTML = '';
+      WS_WORDS.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = 'ws-chip' + (wsFound.has(item.id) ? ' found' : '');
+        chip.innerHTML = `
+          <span class="ws-dot" style="background:${item.color};"></span>
+          <span>${item.word}</span>
+          <span>${wsFound.has(item.id) ? '✔' : ''}</span>
+        `;
+        bank.appendChild(chip);
+      });
+    }
+
+    function cellFromPoint(clientX, clientY) {
+      const target = document.elementFromPoint(clientX, clientY);
+      if (target && target.classList.contains('ws-cell')) {
+        return [Number(target.dataset.r), Number(target.dataset.c)];
       }
-    });
+      return null;
+    }
 
+    function initWordSearch() {
+      if (wsAutoTimer) { clearTimeout(wsAutoTimer); wsAutoTimer = null; }
+      wsFound.clear();
+      wsAnchor = null;
+      wsDragging = false;
+      wsPreviewCells = [];
+      document.getElementById('wsToast').textContent = '';
+      document.getElementById('wsCompleteBanner').classList.add('hidden');
+
+      generateWordSearchBoard();
+      const gridEl = document.getElementById('wordSearchGrid');
+      gridEl.innerHTML = '';
+
+      for (let r = 0; r < WS_SIZE; r++) {
+        for (let c = 0; c < WS_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'ws-cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.setAttribute('role', 'gridcell');
+          cell.textContent = wsGrid[r][c];
+          gridEl.appendChild(cell);
+        }
+      }
+
+      // Bind pointer drag & two-tap once cleanly
+      gridEl.onpointerdown = (e) => {
+        const pt = cellFromPoint(e.clientX, e.clientY);
+        if (!pt) return;
+        e.preventDefault();
+        wsDragging = true;
+
+        // Two-tap mode: if an anchor is already waiting, try completing the line
+        if (wsAnchor && (wsAnchor[0] !== pt[0] || wsAnchor[1] !== pt[1])) {
+          const line = getLineCells(wsAnchor, pt);
+          if (line.length >= 2 && checkWsSelection(line)) {
+            wsAnchor = null;
+            wsDragging = false;
+            clearWsPreview();
+            return;
+          }
+        }
+        wsAnchor = pt;
+        showWsPreview([pt], true);
+      };
+
+      gridEl.onpointermove = (e) => {
+        if (!wsDragging || !wsAnchor) return;
+        const pt = cellFromPoint(e.clientX, e.clientY);
+        if (!pt) return;
+        const line = getLineCells(wsAnchor, pt);
+        if (line.length > 0) showWsPreview(line, false);
+      };
+
+      updateWsBankAndProgress();
+    }
+
+    // Bind global pointerup once so shuffling never stacks duplicate listeners
     window.addEventListener('pointerup', () => {
-      if (!dragStart) return;
-      if (selectedCells.length > 1) {
-        checkSelection(selectedCells);
-        firstClickCell = null;
-        clearSelection();
+      if (!wsDragging) return;
+      wsDragging = false;
+      if (wsPreviewCells.length >= 2) {
+        checkWsSelection(wsPreviewCells);
+        wsAnchor = null;
+        clearWsPreview();
       }
-      dragStart = null;
+      // If only 1 cell was tapped, keep wsAnchor active for two-tap mode!
+    }, { passive: true });
+
+    document.getElementById('wsHintBtn').addEventListener('click', () => {
+      const remaining = WS_WORDS.filter(w => !wsFound.has(w.id));
+      if (!remaining.length) return;
+      const pick = remaining[Math.floor(Math.random() * remaining.length)];
+      const info = wsPlacements.get(pick.id);
+      if (!info) return;
+      const [sr, sc] = info.cells[0];
+      const el = document.querySelector(`.ws-cell[data-r="${sr}"][data-c="${sc}"]`);
+      if (el) {
+        el.classList.remove('hint-pulse');
+        void el.offsetWidth;
+        el.classList.add('hint-pulse');
+        setTimeout(() => el.classList.remove('hint-pulse'), 2600);
+      }
+      document.getElementById('wsToast').textContent = `Hint: look for the glowing start of ${pick.word}!`;
+      sfxTweet();
     });
 
-    document.getElementById('hintBtn').addEventListener('click', () => {
-      initAudio();
-      if (soundEnabled) playChirp();
-      const unfound = TARGET_WORDS.find(t => !foundWords.has(t.word));
-      if (!unfound) return;
-      const el = getCellEl(unfound.r, unfound.c);
-      el.classList.add('animate-hint');
-      setTimeout(() => el.classList.remove('animate-hint'), 2600);
+    document.getElementById('wsShuffleBtn').addEventListener('click', () => {
+      sfxPop();
+      initWordSearch();
+      document.getElementById('wsToast').textContent = 'Shuffled fresh letters! Try finding all 3!';
     });
 
     /*************************************************************************
-     * 4️⃣ STAGE 4: FIREWORKS, GIFTS & QUOTES
+     * STAGE 4: STARFIELD, FIREWORKS & BIG FINAL VOLLEY
      *************************************************************************/
+    function initStarField() {
+      const f = document.getElementById('starField');
+      if (f.children.length > 0) return;
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement('span');
+        s.className = 'star-dot';
+        s.textContent = i % 3 === 0 ? '✦' : '★';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.fontSize = (8 + Math.random() * 11) + 'px';
+        s.style.animationDelay = (Math.random() * 2.5) + 's';
+        f.appendChild(s);
+      }
+    }
+
     const fwCanvas = document.getElementById('fireworksCanvas');
     const fwCtx = fwCanvas.getContext('2d');
-    let fwAnimId = null;
     let fwParticles = [];
-    let fwInterval = null;
+    let fwRaf = null;
+    let fwAmbient = null;
 
     function resizeFw() {
       fwCanvas.width = window.innerWidth;
       fwCanvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', resizeFw);
+    window.addEventListener('resize', () => { if (currentStage === 4) resizeFw(); });
 
-    function spawnFirework(x, y) {
-      const colors = ['#D93829', '#F6C945', '#8ECAE6', '#F4978E', '#FFF9EC', '#84C7A6'];
+    function spawnBurst(x, y, shape = 'circle') {
+      const colors = ['#FFD54F', '#D6382E', '#90CAF9', '#FFAB91', '#8AD19A', '#FFF8E7'];
       const color = colors[Math.floor(Math.random() * colors.length)];
-      const isHeart = Math.random() < 0.22;
-      const count = isHeart ? 32 : 28;
-      playPop();
+      const count = shape === 'heart' ? 36 : 30;
+      sfxPop();
       for (let i = 0; i < count; i++) {
         let vx, vy;
-        if (isHeart) {
+        if (shape === 'heart') {
           const t = (Math.PI * 2 * i) / count;
-          vx = 16 * Math.pow(Math.sin(t), 3) * 0.18;
-          vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.18;
+          vx = 16 * Math.pow(Math.sin(t), 3) * 0.22;
+          vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.22;
         } else {
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-          const speed = 1.6 + Math.random() * 3.4;
-          vx = Math.cos(angle) * speed;
-          vy = Math.sin(angle) * speed;
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const sp = shape === 'ring' ? 3.8 : 1.5 + Math.random() * 4.1;
+          vx = Math.cos(a) * sp;
+          vy = Math.sin(a) * sp;
         }
-        fwParticles.push({ x, y, vx, vy, alpha: 1, color, size: 2.2 + Math.random() * 2 });
+        fwParticles.push({ x, y, vx, vy, alpha: 1, color, size: 2.2 + Math.random() * 2.4 });
       }
     }
 
-    function spawnVolley() {
-      for (let i = 0; i < 4; i++) {
+    function launchVolley(count = 16) {
+      const shapes = ['circle', 'heart', 'ring'];
+      for (let i = 0; i < count; i++) {
         setTimeout(() => {
-          spawnFirework(
-            fwCanvas.width * (0.15 + Math.random() * 0.7),
-            fwCanvas.height * (0.12 + Math.random() * 0.35)
-          );
-        }, i * 240);
+          if (currentStage !== 4) return;
+          spawnBurst(fwCanvas.width * (0.08 + Math.random() * 0.84), fwCanvas.height * (0.1 + Math.random() * 0.44), shapes[i % shapes.length]);
+        }, i * 140);
       }
     }
 
     function fwLoop() {
+      if (currentStage !== 4) return;
       fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
       for (let i = fwParticles.length - 1; i >= 0; i--) {
         const p = fwParticles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.038;
-        p.alpha -= 0.015;
+        p.vy += 0.04;
+        p.alpha -= 0.014;
         if (p.alpha <= 0) { fwParticles.splice(i, 1); continue; }
         fwCtx.globalAlpha = p.alpha;
         fwCtx.fillStyle = p.color;
         fwCtx.beginPath();
         fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         fwCtx.fill();
-        fwCtx.globalAlpha = 1;
       }
-      fwAnimId = requestAnimationFrame(fwLoop);
+      fwCtx.globalAlpha = 1;
+      fwRaf = requestAnimationFrame(fwLoop);
     }
 
     function startFireworks() {
       resizeFw();
       fwParticles = [];
-      if (fwAnimId) cancelAnimationFrame(fwAnimId);
+      if (fwRaf) cancelAnimationFrame(fwRaf);
       fwLoop();
-      if (fwInterval) clearInterval(fwInterval);
-      fwInterval = setInterval(() => {
-        spawnFirework(
-          fwCanvas.width * (0.12 + Math.random() * 0.76),
-          fwCanvas.height * (0.1 + Math.random() * 0.38)
-        );
-      }, 1500);
+      if (fwAmbient) clearInterval(fwAmbient);
+      fwAmbient = setInterval(() => {
+        if (currentStage === 4) spawnBurst(fwCanvas.width * (0.12 + Math.random() * 0.76), fwCanvas.height * (0.1 + Math.random() * 0.38));
+      }, 2400);
     }
 
     function stopFireworks() {
-      if (fwAnimId) cancelAnimationFrame(fwAnimId);
-      if (fwInterval) clearInterval(fwInterval);
+      if (fwRaf) { cancelAnimationFrame(fwRaf); fwRaf = null; }
+      if (fwAmbient) { clearInterval(fwAmbient); fwAmbient = null; }
       fwParticles = [];
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
     }
 
-    fwCanvas.addEventListener('click', e => {
-      if (currentStage === 4) spawnFirework(e.clientX, e.clientY);
+    document.getElementById('bigVolleyBtn').addEventListener('click', () => {
+      const flash = document.getElementById('volleyFlash');
+      const toast = document.getElementById('volleyToast');
+      flash.classList.add('flash');
+      toast.classList.add('show');
+      setTimeout(() => flash.classList.remove('flash'), 650);
+      setTimeout(() => toast.classList.remove('show'), 2500);
+      sfxChime();
+      launchVolley(16);
     });
 
-    // Quote rotator
-    let qIdx = 0;
-    function nextQuote() {
-      qIdx = (qIdx + 1) % CONFIG.beagleQuotes.length;
-      document.getElementById('quoteBubble').textContent = `“${CONFIG.beagleQuotes[qIdx]}”`;
-      playChirp();
-    }
-    document.getElementById('dancingBeagleBtn').addEventListener('click', nextQuote);
-    document.getElementById('quoteBubble').addEventListener('click', nextQuote);
+    /*************************************************************************
+     * STAGE 4: SNOOPY THEATRE (7 Exact Embeds, Zero Overlap, Auto Audio Pause)
+     *************************************************************************/
+    let currentVidIdx = 0;
+    const theatreStage = document.getElementById('theatreStage');
+    const ytContainer = document.getElementById('youtubeContainer');
+    const toggleCurtainBtn = document.getElementById('toggleCurtainBtn');
+    const watchYouTubeBtn = document.getElementById('watchYouTubeBtn');
 
-    // Gifts shelf
+    function renderReelStrip() {
+      const strip = document.getElementById('reelStrip');
+      strip.innerHTML = '';
+      CONFIG.videos.forEach((v, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'reel-btn' + (idx === currentVidIdx ? ' active' : '');
+        b.textContent = `${idx + 1}. ${v.title}`;
+        b.addEventListener('click', () => {
+          currentVidIdx = idx;
+          updateTheatreMeta();
+          openCurtainsAndPlay();
+        });
+        strip.appendChild(b);
+      });
+    }
+
+    function updateTheatreMeta() {
+      const v = CONFIG.videos[currentVidIdx];
+      document.getElementById('reelBadge').textContent = `Reel ${currentVidIdx + 1} of ${CONFIG.videos.length}`;
+      document.getElementById('videoTitleEl').textContent = v.title;
+      watchYouTubeBtn.href = `https://www.youtube.com/watch?v=${v.id}`;
+      theatreStage.style.aspectRatio = v.ratio;
+      renderReelStrip();
+    }
+
+    function openCurtainsAndPlay() {
+      const v = CONFIG.videos[currentVidIdx];
+      if (musicOn) {
+        pausedForVideo = true;
+        stopMusic();
+      }
+      ytContainer.innerHTML = '';
+      const iframe = document.createElement('iframe');
+      iframe.setAttribute('src', `https://www.youtube.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1`);
+      iframe.setAttribute('title', v.title);
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allowfullscreen', '');
+      ytContainer.appendChild(iframe);
+      theatreStage.classList.add('open');
+      toggleCurtainBtn.textContent = 'Close Curtains';
+    }
+
+    function closeCurtains(silent = false) {
+      theatreStage.classList.remove('open');
+      toggleCurtainBtn.textContent = 'Open Curtains / Play';
+      ytContainer.innerHTML = '';
+      if (!silent && pausedForVideo) {
+        pausedForVideo = false;
+        if (musicWanted) startMusic();
+      }
+    }
+
+    function cycleVideo(delta) {
+      currentVidIdx = (currentVidIdx + delta + CONFIG.videos.length) % CONFIG.videos.length;
+      const wasOpen = theatreStage.classList.contains('open');
+      closeCurtains(true);
+      updateTheatreMeta();
+      if (wasOpen) openCurtainsAndPlay();
+    }
+
+    toggleCurtainBtn.addEventListener('click', () => {
+      if (theatreStage.classList.contains('open')) closeCurtains(false);
+      else openCurtainsAndPlay();
+    });
+    document.getElementById('overlayPlayBtn').addEventListener('click', openCurtainsAndPlay);
+    document.getElementById('curtainLeft').addEventListener('click', openCurtainsAndPlay);
+    document.getElementById('curtainRight').addEventListener('click', openCurtainsAndPlay);
+    document.getElementById('prevVideoBtn').addEventListener('click', () => cycleVideo(-1));
+    document.getElementById('nextVideoBtn').addEventListener('click', () => cycleVideo(1));
+    document.getElementById('sidePrevBtn').addEventListener('click', () => cycleVideo(-1));
+    document.getElementById('sideNextBtn').addEventListener('click', () => cycleVideo(1));
+    updateTheatreMeta();
+
+    /*************************************************************************
+     * STAGE 4: SNOOPY GIFTS SHELF (6 Custom Inline SVG Gifts)
+     *************************************************************************/
     const openedGifts = new Set();
     const giftsGrid = document.getElementById('giftsGrid');
-    CONFIG.gifts.forEach(gift => {
+    CONFIG.gifts.forEach(g => {
       const btn = document.createElement('button');
-      btn.className = 'gift-card p-3 flex flex-col items-center text-center gap-1.5';
-      btn.id = 'gift-' + gift.id;
-      btn.innerHTML = `
-        <div class="w-14 h-14">${gift.svg}</div>
-        <div class="font-bold text-xs sm:text-sm leading-tight">${gift.title}</div>
-      `;
+      btn.type = 'button';
+      btn.className = 'gift-card';
+      btn.innerHTML = `${g.svg}<span>${g.title}</span>`;
       btn.addEventListener('click', () => {
-        openedGifts.add(gift.id);
+        openedGifts.add(g.id);
         btn.classList.add('opened');
-        document.getElementById('giftCounter').textContent = `Gifts Opened: ${openedGifts.size} / ${CONFIG.gifts.length}`;
-        if (openedGifts.size === CONFIG.gifts.length) {
-          document.getElementById('secretHugCard').classList.remove('hidden');
-        }
-        openModal(gift.svg, gift.title, gift.msg);
-        playChime();
+        document.getElementById('giftProgressBadge').textContent = `Gifts opened: ${openedGifts.size} / ${CONFIG.gifts.length}`;
+        document.getElementById('giftModalIcon').innerHTML = g.svg;
+        document.getElementById('giftModalTitle').textContent = g.title;
+        document.getElementById('giftModalMsg').textContent = g.dialogue;
+        document.getElementById('giftModal').classList.add('open');
+        sfxChime();
       });
       giftsGrid.appendChild(btn);
     });
 
-    function openModal(svgHtml, title, body) {
-      document.getElementById('modalIcon').innerHTML = svgHtml;
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').textContent = body;
-      document.getElementById('giftModal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('giftModal').classList.remove('open');
-    }
-
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('modalOkBtn').addEventListener('click', closeModal);
-    document.getElementById('giftModal').addEventListener('click', e => {
-      if (e.target.id === 'giftModal') closeModal();
-    });
-
-    function openBirthdayLetter() {
-      openModal(`<div class="text-6xl">💌</div>`, CONFIG.birthdayLetterTitle, CONFIG.birthdayLetter);
-      playChime();
-    }
-    document.getElementById('openLetterBtn').addEventListener('click', openBirthdayLetter);
-    document.getElementById('secretHugCard').addEventListener('click', openBirthdayLetter);
-
-    document.getElementById('volleyBtn').addEventListener('click', () => {
-      initAudio();
-      spawnVolley();
-      if (soundEnabled) playHappyBirthdayMusicBox();
-    });
-
-    document.getElementById('playAgainBtn').addEventListener('click', () => {
-      goToStage(1);
-    });
+    document.getElementById('closeGiftModalBtn').addEventListener('click', () => document.getElementById('giftModal').classList.remove('open'));
+    document.getElementById('giftModalOkBtn').addEventListener('click', () => document.getElementById('giftModal').classList.remove('open'));
+    document.getElementById('giftModal').addEventListener('click', e => { if (e.target.id === 'giftModal') e.currentTarget.classList.remove('open'); });
   </script>
 </body>
 </html>
