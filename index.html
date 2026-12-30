@@ -258,6 +258,50 @@
       white-space: nowrap;
     }
 
+    .top-divider {
+      display: none;
+      width: 2px;
+      height: 16px;
+      background: rgba(31, 27, 24, 0.25);
+      border-radius: 2px;
+    }
+
+    #fwTopToggleBtn {
+      display: none;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    body.finale-mode .top-divider {
+      display: inline-block;
+    }
+
+    body.finale-mode #fwTopToggleBtn {
+      display: inline-flex;
+    }
+
+    @media (max-width: 640px) {
+      body.finale-mode #musicSourceBadge {
+        display: none;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .fw-top-label {
+        display: none;
+      }
+    }
+
     .prog-paw {
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
@@ -1348,200 +1392,193 @@
         <span id="musicText">Music: OFF</span>
       </button>
       <span id="musicSourceBadge" class="music-badge">Jazz Synth</span>
+      <span class="top-divider" aria-hidden="true"></span>
+      <button id="fwTopToggleBtn" type="button" aria-label="Toggle firework noise" aria-pressed="true" title="Firework noise is ON (click to mute)">
+        <span id="fwTopIcon">🎆🔊</span>
+        <span id="fwTopLabel" class="fw-top-label">ON</span>
+      </button>
     </div>
   </header>
 
-  <!-- DRIFTING COMIC CLOUDS (Stages 1-3 only) -->
+  <!-- AMBIENT CLOUDS (STAGES 1-3) -->
   <div class="cloud-layer" aria-hidden="true">
-    <svg class="cloud" style="top:11%; width:130px; animation-duration:36s; animation-delay:-4s;" viewBox="0 0 120 60">
-      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    <svg class="cloud" style="left:0; top:10%; width:130px; animation-duration:36s; animation-delay:-4s;" viewBox="0 0 130 60">
+      <path d="M25 50 H105 A20 20 0 0 0 105 18 A28 28 0 0 0 58 10 A22 22 0 0 0 25 22 A15 15 0 0 0 25 50 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
     </svg>
-    <svg class="cloud" style="top:24%; width:105px; animation-duration:44s; animation-delay:-18s;" viewBox="0 0 120 60">
-      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    <svg class="cloud" style="left:0; top:24%; width:100px; animation-duration:46s; animation-delay:-20s;" viewBox="0 0 130 60">
+      <path d="M25 50 H105 A20 20 0 0 0 105 18 A28 28 0 0 0 58 10 A22 22 0 0 0 25 22 A15 15 0 0 0 25 50 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
     </svg>
-    <svg class="cloud" style="top:64%; width:140px; animation-duration:52s; animation-delay:-28s;" viewBox="0 0 120 60">
-      <path d="M18 46 Q8 46 8 36 Q8 26 20 26 Q24 12 40 12 Q54 12 58 24 Q68 18 80 24 Q94 24 94 38 Q94 46 82 46 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
+    <svg class="cloud" style="left:0; top:54%; width:115px; animation-duration:42s; animation-delay:-12s;" viewBox="0 0 130 60">
+      <path d="M25 50 H105 A20 20 0 0 0 105 18 A28 28 0 0 0 58 10 A22 22 0 0 0 25 22 A15 15 0 0 0 25 50 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
     </svg>
   </div>
 
-  <!-- STAGE 4 ONLY: Starfield, Moon, Fireworks Canvas & Volley Flash -->
+  <!-- STAGE 4 SKY & FIREWORKS LAYERS (hidden off Stage 4 via CSS) -->
   <div id="starField" aria-hidden="true"></div>
   <div class="crescent-moon" aria-hidden="true"></div>
   <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
   <div id="volleyFlash" aria-hidden="true"></div>
-  <div id="volleyToast" role="status">BOOM! Happy Birthday, Alexandra!!</div>
+  <div id="volleyToast" role="status" aria-live="polite">🎆 BOOM! HAPPY BIRTHDAY ALEXANDRA! 🎆</div>
 
-  <!-- ==================== STAGE 1: WELCOME & DOGHOUSE SCENE ==================== -->
-  <main id="stage-welcome" class="stage active">
+  <!-- ==================== STAGE 1: WELCOME & DOGHOUSE ==================== -->
+  <section id="stage-welcome" class="stage active" aria-label="Welcome to your birthday surprise">
     <div class="welcome-wrap">
-      <div class="edition-badge">★ Sunday Comic Birthday Edition ★</div>
-
+      <div class="edition-badge">Sunday Comic Special • For Alexandra</div>
       <div class="comic-card welcome-card">
-        <h1 class="comic-title welcome-heading">Hey Alexandra! 🐾</h1>
+        <h1 class="comic-title welcome-heading">A Beagle Mystery!</h1>
         <p id="welcomeMsgEl" class="welcome-copy"></p>
 
-        <!-- Classic Red Doghouse with Interactive Snoopy & Woodstock -->
         <div class="doghouse-scene">
-          <div id="dhBubble" class="speech-bubble" style="margin-bottom: 10px;">
-            Zzz... huh? Tap Snoopy or Woodstock! 🐾
+          <div id="s1Bubble" class="speech-bubble" style="margin-bottom: 10px;">
+            Tap Snoopy or Woodstock on the doghouse!
           </div>
+          <svg id="stage1DoghouseSvg" viewBox="0 0 380 250" width="100%" style="max-width:380px; height:auto; overflow:visible; display:block;" aria-label="Snoopy and Woodstock on top of the classic red doghouse">
+            <!-- Ground shadow -->
+            <ellipse cx="190" cy="240" rx="130" ry="9" fill="rgba(31, 27, 24, 0.16)" />
 
-          <svg viewBox="0 0 360 235" style="width:100%; max-width:360px; height:auto; overflow:visible;" role="img" aria-label="Snoopy lounging on top of his red doghouse with Woodstock beside him">
-            <!-- Grass Hill -->
-            <path d="M-8 214 Q180 186 368 214 L368 240 L-8 240 Z" fill="#74C69D" stroke="#1F1B18" stroke-width="3"/>
-
-            <!-- Red Doghouse -->
-            <g>
-              <rect x="86" y="128" width="188" height="84" rx="4" fill="#D6382E" stroke="#1F1B18" stroke-width="3.5"/>
-              <line x1="86" y1="150" x2="274" y2="150" stroke="#9B1C1C" stroke-width="2"/>
-              <line x1="86" y1="172" x2="274" y2="172" stroke="#9B1C1C" stroke-width="2"/>
-              <line x1="86" y1="194" x2="274" y2="194" stroke="#9B1C1C" stroke-width="2"/>
-              <path d="M138 212 L138 164 Q160 142 182 164 L182 212 Z" fill="#1F1B18"/>
-              <polygon points="62,130 180,96 298,130" fill="#E63946" stroke="#1F1B18" stroke-width="3.5" stroke-linejoin="round"/>
-              <rect x="68" y="126" width="224" height="10" rx="3" fill="#9B1C1C" stroke="#1F1B18" stroke-width="2.5"/>
-              <rect x="200" y="156" width="58" height="18" rx="4" fill="#FFE082" stroke="#1F1B18" stroke-width="2"/>
-              <text x="229" y="169" text-anchor="middle" font-size="9" font-weight="800" fill="#1F1B18">SNOOPY</text>
-            </g>
-
-            <!-- INTERACTIVE SNOOPY ON ROOF -->
-            <g id="dhSnoopy" class="interactive-char" role="button" tabindex="0" aria-label="Tap Snoopy on the doghouse">
-              <g class="s-body-wrap">
-                <!-- Flying Ace Scarf -->
-                <path class="p-scarf hidden" d="M140 94 Q102 86 82 104 Q108 112 144 102 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="2.5"/>
-                <!-- Wink Sparkle -->
-                <text class="p-sparkle hidden" x="148" y="42" font-size="22">✨</text>
-                <!-- Laugh Text -->
-                <g class="p-laugh hidden" font-family="Impact, sans-serif" fill="#D6382E" font-size="16">
-                  <text x="104" y="54">HEE!</text>
-                  <text x="164" y="38">HEE!</text>
-                </g>
-                <!-- Dance Music Notes -->
-                <g class="p-notes hidden" fill="#D6382E" font-size="20">
-                  <text x="114" y="46">♪</text>
-                  <text x="218" y="42">♫</text>
-                </g>
-                <!-- Typewriter -->
-                <g class="p-typewriter hidden">
-                  <rect x="202" y="88" width="46" height="22" rx="4" fill="#90CAF9" stroke="#1F1B18" stroke-width="2.5"/>
-                  <rect x="210" y="75" width="30" height="15" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2"/>
-                  <text x="225" y="103" text-anchor="middle" font-size="7" font-weight="800" fill="#1F1B18">CLACK!</text>
-                </g>
-                <!-- Tail -->
-                <path d="M220 98 Q242 94 240 80" fill="none" stroke="#1F1B18" stroke-width="6" stroke-linecap="round"/>
-                <path d="M220 98 Q242 94 240 80" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                <!-- Body -->
-                <ellipse cx="184" cy="96" rx="40" ry="18" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
-                <path d="M148 88 Q152 100 148 110" fill="none" stroke="#D6382E" stroke-width="6" stroke-linecap="round"/>
-                <ellipse cx="192" cy="84" rx="10" ry="6" fill="#1F1B18"/>
-                <!-- Feet -->
-                <ellipse cx="222" cy="108" rx="10" ry="15" transform="rotate(-12 222 108)" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
-                <ellipse cx="232" cy="106" rx="8" ry="12" transform="rotate(8 232 106)" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5"/>
-                <!-- Waving Paw -->
-                <g class="s-arm-left">
-                  <path d="M156 96 Q142 84 134 72" fill="none" stroke="#1F1B18" stroke-width="10" stroke-linecap="round"/>
-                  <path d="M156 96 Q142 84 134 72" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-                </g>
-                <!-- Head -->
-                <ellipse cx="136" cy="76" rx="22" ry="16" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3"/>
-                <circle cx="115" cy="74" r="5" fill="#1F1B18"/>
-                <!-- Ear -->
-                <ellipse class="s-ear-l" cx="152" cy="84" rx="8" ry="15" transform="rotate(-14 152 84)" fill="#1F1B18"/>
-                <!-- Eye & Wink -->
-                <circle class="s-eye-norm" cx="132" cy="70" r="2.6" fill="#1F1B18"/>
-                <path class="s-eye-wink hidden" d="M128 70 Q132 65 136 70" fill="none" stroke="#1F1B18" stroke-width="2.5" stroke-linecap="round"/>
-                <!-- Aviator Goggles -->
-                <g class="p-goggles hidden">
-                  <rect x="123" y="61" width="23" height="10" rx="4" fill="#FFD54F" stroke="#1F1B18" stroke-width="2"/>
-                  <circle cx="130" cy="66" r="3" fill="#BCE3FA" stroke="#1F1B18" stroke-width="1.5"/>
-                  <circle cx="139" cy="66" r="3" fill="#BCE3FA" stroke="#1F1B18" stroke-width="1.5"/>
-                </g>
-                <path d="M124 84 Q134 89 142 84" fill="none" stroke="#1F1B18" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Classic Red Doghouse -->
+            <g id="redDoghouse">
+              <rect x="96" y="148" width="188" height="92" rx="4" fill="#D6382E" stroke="#1F1B18" stroke-width="3.5" />
+              <line x1="98" y1="170" x2="282" y2="170" stroke="#9B1C1C" stroke-width="2" />
+              <line x1="98" y1="194" x2="282" y2="194" stroke="#9B1C1C" stroke-width="2" />
+              <line x1="98" y1="218" x2="282" y2="218" stroke="#9B1C1C" stroke-width="2" />
+              <polygon points="96,158 190,118 284,158 284,167 190,127 96,167" fill="rgba(31, 27, 24, 0.18)" />
+              <path d="M150 240 V192 A40 40 0 0 1 230 192 V240 Z" fill="#1F1B18" />
+              <path d="M158 240 V194 A32 32 0 0 1 222 194 V240" fill="none" stroke="#3D312B" stroke-width="2" />
+              <path d="M68 156 L190 100 L312 156 L300 171 L190 120 L80 171 Z" fill="#B5221E" stroke="#1F1B18" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M78 156 L190 106 L302 156" fill="none" stroke="#E85A4F" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+              <!-- Yellow supper bowl -->
+              <g transform="translate(298, 218)">
+                <path d="M4 10 L36 10 L32 23 L8 23 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.5" stroke-linejoin="round" />
+                <ellipse cx="20" cy="10" rx="16" ry="3.5" fill="#FFE082" stroke="#1F1B18" stroke-width="2" />
               </g>
             </g>
 
-            <!-- INTERACTIVE WOODSTOCK BESIDE SNOOPY -->
-            <g id="dhWoodstock" class="interactive-char" role="button" tabindex="0" aria-label="Tap Woodstock beside Snoopy">
-              <g class="b-body-wrap" transform="translate(248, 48)">
-                <!-- Chef Hat -->
-                <g class="p-hat hidden">
-                  <path d="M16 14 Q12 -2 24 0 Q30 -8 36 0 Q48 -2 44 14 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.2"/>
-                  <rect x="16" y="12" width="28" height="6" fill="#D6382E" stroke="#1F1B18" stroke-width="1.8"/>
+            <!-- Interactive Snoopy perched on top of the doghouse -->
+            <g id="s1Snoopy" class="interactive-char" transform="translate(120, -3)" role="button" tabindex="0" aria-label="Tap Snoopy on the doghouse">
+              <rect x="10" y="10" width="120" height="114" fill="transparent" />
+              <g class="s-body-wrap">
+                <path class="p-scarf hidden" d="M52 72 Q20 66 2 84 Q20 90 54 80 Z" fill="#D6382E" stroke="#1F1B18" stroke-width="2.5" />
+                <text class="p-sparkle hidden" x="12" y="34" font-size="18">✨</text>
+                <g class="p-laugh hidden" font-family="Impact, Arial Black, sans-serif" fill="#D6382E" font-size="14">
+                  <text x="2" y="32">HEE!</text>
+                  <text x="98" y="28">HEE!</text>
                 </g>
-                <!-- Mini Heart -->
-                <text class="p-heart hidden" x="-6" y="10" font-size="16">💖</text>
-                <!-- Cupcake -->
-                <text class="p-cupcake hidden" x="-16" y="52" font-size="20">🧁</text>
-                <!-- Legs -->
-                <line x1="25" y1="46" x2="22" y2="62" stroke="#1F1B18" stroke-width="2.4"/>
-                <line x1="34" y1="46" x2="37" y2="62" stroke="#1F1B18" stroke-width="2.4"/>
-                <!-- Body -->
-                <circle cx="30" cy="34" r="15" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.6"/>
-                <path d="M26 19 L24 11 M30 18 L32 10 M35 20 L39 13" stroke="#1F1B18" stroke-width="2.2" stroke-linecap="round"/>
-                <polygon points="15,32 7,36 16,39" fill="#FFAB91" stroke="#1F1B18" stroke-width="1.8"/>
-                <circle class="b-eye-norm" cx="24" cy="30" r="2.2" fill="#1F1B18"/>
-                <path class="b-eye-wink hidden" d="M20 30 Q24 25 28 30" fill="none" stroke="#1F1B18" stroke-width="2" stroke-linecap="round"/>
-                <path class="b-wing" d="M30 31 Q44 26 43 40 Q35 44 30 31 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.2"/>
+                <g class="p-notes hidden" fill="#D6382E" font-size="18" font-weight="bold">
+                  <text x="10" y="36">♪</text>
+                  <text x="110" y="32">♫</text>
+                </g>
+                <ellipse cx="70" cy="91" rx="21" ry="23" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3" />
+                <rect x="52" y="71" width="36" height="7" rx="3" fill="#D6382E" stroke="#1F1B18" stroke-width="2" />
+                <g class="s-arm-left">
+                  <path d="M50 81 L28 65" stroke="#1F1B18" stroke-width="10" stroke-linecap="round" />
+                  <path d="M50 81 L28 65" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+                </g>
+                <path d="M90 81 L111 67" stroke="#1F1B18" stroke-width="10" stroke-linecap="round" />
+                <path d="M90 81 L111 67" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="58" cy="112" rx="11" ry="6" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5" />
+                <ellipse cx="82" cy="112" rx="11" ry="6" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5" />
+                <ellipse class="s-ear-l" cx="44" cy="54" rx="9" ry="18" fill="#1F1B18" />
+                <ellipse class="s-ear-r" cx="96" cy="54" rx="9" ry="18" fill="#1F1B18" />
+                <circle cx="70" cy="46" r="22" fill="#FFFFFF" stroke="#1F1B18" stroke-width="3" />
+                <circle cx="70" cy="50" r="4.5" fill="#1F1B18" />
+                <g class="s-eye-norm">
+                  <circle cx="62" cy="40" r="2.6" fill="#1F1B18" />
+                  <circle cx="78" cy="40" r="2.6" fill="#1F1B18" />
+                </g>
+                <g class="s-eye-wink hidden">
+                  <path d="M58 40 Q62 35 66 40" fill="none" stroke="#1F1B18" stroke-width="2.5" stroke-linecap="round" />
+                  <circle cx="78" cy="40" r="2.6" fill="#1F1B18" />
+                </g>
+                <path d="M61 57 Q70 64 79 57" fill="none" stroke="#1F1B18" stroke-width="2.5" stroke-linecap="round" />
+                <g class="p-typewriter hidden">
+                  <rect x="44" y="84" width="52" height="22" rx="4" fill="#90CAF9" stroke="#1F1B18" stroke-width="2.5" />
+                  <rect x="54" y="75" width="32" height="10" rx="2" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2" />
+                  <text x="70" y="99" text-anchor="middle" font-size="8" font-weight="800" fill="#1F1B18">CLACK!</text>
+                </g>
+              </g>
+            </g>
+
+            <!-- Interactive Woodstock perched beside Snoopy on the doghouse roof -->
+            <g id="s1Bird" class="interactive-char" transform="translate(226, 66)" role="button" tabindex="0" aria-label="Tap Woodstock on the doghouse">
+              <rect x="4" y="6" width="64" height="72" fill="transparent" />
+              <g class="b-body-wrap">
+                <g class="p-hat hidden">
+                  <path d="M20 22 Q16 6 28 8 Q35 0 42 8 Q54 6 50 22 Z" fill="#FFFFFF" stroke="#1F1B18" stroke-width="2.5" />
+                  <rect x="20" y="19" width="30" height="7" fill="#D6382E" stroke="#1F1B18" stroke-width="2" />
+                </g>
+                <text class="p-heart hidden" x="4" y="18" font-size="14">💖</text>
+                <text class="p-cupcake hidden" x="20" y="72" font-size="18">🧁</text>
+                <line x1="29" y1="54" x2="26" y2="67" stroke="#E09F1F" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="41" y1="54" x2="44" y2="67" stroke="#E09F1F" stroke-width="2.8" stroke-linecap="round" />
+                <circle cx="35" cy="40" r="17" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.8" />
+                <path d="M31 23 L29 14 M35 22 L37 13 M40 24 L45 16" stroke="#FFD54F" stroke-width="2.8" stroke-linecap="round" />
+                <polygon points="18,39 9,43 19,46" fill="#FFAB91" stroke="#1F1B18" stroke-width="2" stroke-linejoin="round" />
+                <circle class="b-eye-norm" cx="28" cy="36" r="2.4" fill="#1F1B18" />
+                <path class="b-eye-wink hidden" d="M24 36 Q28 31 32 36" fill="none" stroke="#1F1B18" stroke-width="2.2" stroke-linecap="round" />
+                <path class="b-wing" d="M35 37 Q49 31 48 46 Q40 50 35 37 Z" fill="#FFD54F" stroke="#1F1B18" stroke-width="2.3" />
               </g>
             </g>
           </svg>
-
-          <div id="dhHintPill" class="hint-pill" style="margin-top: 8px;">
-            Tap Snoopy on the doghouse or Woodstock to see what they do!
-          </div>
         </div>
 
-        <div style="margin-top: 20px;">
-          <button id="startGameBtn" class="comic-btn btn-red" type="button" style="font-size: 1.25rem; padding: 0.78rem 2rem;">
-            Start the Game -&gt;
+        <div class="hint-pill" style="margin: 12px 0 18px;">
+          Tap Snoopy or Woodstock to cycle through secret moves!
+        </div>
+
+        <div style="display:flex; justify-content:center;">
+          <button id="startGameBtn" class="comic-btn btn-red" type="button" style="font-size:1.15rem; padding:0.8rem 1.85rem;">
+            Start the Game →
           </button>
         </div>
       </div>
-
       <div class="grass-strip" aria-hidden="true"></div>
     </div>
-  </main>
+  </section>
 
-  <!-- ==================== STAGE 2: BLOCK & BALL GAME ==================== -->
-  <section id="stage-game" class="stage" aria-label="Brick breaker mini-game">
+  <!-- ==================== STAGE 2: BEAGLE BOUNCE GAME ==================== -->
+  <section id="stage-game" class="stage" aria-label="Beagle Bounce mini-game">
     <div class="game-wrap">
-      <div style="text-align:center;">
-        <h2 class="comic-title" style="font-size: clamp(2rem, 6vw, 2.8rem); color: var(--red); text-shadow: 2px 2px 0 var(--ink);">
-          Beagle Bounce!
-        </h2>
-        <div class="hint-pill" style="margin-top:6px;">
-          Move paddle with mouse, touch, or arrow keys • Tap canvas to launch
-        </div>
-      </div>
+      <h2 class="comic-title" style="font-size: clamp(1.9rem, 5.5vw, 2.7rem); color: var(--red); text-shadow: 2px 2px 0 var(--ink); text-align:center;">
+        Beagle Bounce
+      </h2>
 
       <div class="comic-card game-hud">
-        <div id="gameLivesEl" aria-label="Balls remaining"></div>
-        <div>Cleared: <span id="gameClearedEl" style="color:var(--red);">0</span> / <span id="gameTotalEl">24</span></div>
-        <div id="gameCheerEl" class="music-badge" style="font-size:0.8rem; padding:3px 10px;">🐾 You got this!</div>
+        <span id="gameLivesEl">Balls: ⚾⚾⚾⚾⚾</span>
+        <span>Cleared: <span id="gameClearedEl">0</span> / <span id="gameTotalEl">24</span></span>
+        <span id="gameCheerEl">🐾 You got this!</span>
       </div>
 
       <div class="comic-card game-canvas-card">
         <canvas id="gameCanvas" width="600" height="390"></canvas>
 
         <div id="launchOverlay">
-          <div class="hint-pill" style="font-size:0.95rem; padding:8px 18px;">
-            Tap or Click to Launch Ball! ⚾
-          </div>
+          <div class="hint-pill">Tap, click, or press Space to launch the ball!</div>
         </div>
 
         <div id="postGameOverlay" class="hidden">
-          <div style="font-size:2.6rem; margin-bottom:6px;">🐾🎉</div>
-          <p id="postGameMsgEl" style="font-size: clamp(1.08rem, 3vw, 1.35rem); font-weight:800; line-height:1.38; max-width:440px; margin:0 0 10px;"></p>
-          <p style="font-size:0.9rem; font-weight:700; margin:0 0 18px;">Good grief, you're awesome! Ready for the birthday word search?</p>
+          <div style="font-size:2.4rem; margin-bottom:6px;">🐾❤️✨</div>
+          <h3 class="comic-title" style="font-size: clamp(1.6rem, 4.5vw, 2.2rem); color: var(--red); margin-bottom:10px;">
+            You Did It!
+          </h3>
+          <p id="postGameMsgEl" style="font-size: clamp(1rem, 3vw, 1.2rem); font-weight:700; line-height:1.4; max-width:420px; margin:0 0 18px; color:var(--ink);"></p>
           <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
-            <button id="openPuzzleBtn" class="comic-btn btn-mint" type="button">Unlock the Word Search -&gt;</button>
-            <button id="playAgainBtn" class="comic-btn btn-cream btn-sm" type="button">Play Again</button>
+            <button id="openPuzzleBtn" class="comic-btn btn-red" type="button">
+              Open Word Search →
+            </button>
+            <button id="playAgainBtn" class="comic-btn btn-cream btn-sm" type="button">
+              ↺ Play Again
+            </button>
           </div>
         </div>
       </div>
 
-      <button id="skipGameBtn" class="comic-btn btn-cream btn-sm" type="button">
-        Skip to Word Search -&gt;
-      </button>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px;">
+        <span class="hint-pill">Steer with mouse, touch, or ← → keys</span>
+        <button id="skipGameBtn" class="comic-btn btn-cream btn-sm" type="button">
+          Skip to Word Search →
+        </button>
+      </div>
     </div>
   </section>
 
@@ -1607,6 +1644,9 @@
         <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px;">
           <button id="bigVolleyBtn" class="comic-btn btn-red" type="button" style="font-size:1.1rem; padding:0.75rem 1.7rem;">
             🎆 Launch Big Final Volley!
+          </button>
+          <button id="fwSoundBtn" class="comic-btn btn-mint" type="button" aria-pressed="true" style="font-size:1.05rem; padding:0.75rem 1.45rem;">
+            🔊 Firework Noise: ON
           </button>
         </div>
       </div>
@@ -1902,9 +1942,50 @@
     const sfxTweet = () => { ensureAudioCtx(); playTone(1240, 0.07, 'triangle', 0.07); playTone(1660, 0.09, 'triangle', 0.06, 0.07); };
     const sfxLaugh = () => { ensureAudioCtx(); [440, 520, 470, 560, 490].forEach((f, i) => playTone(f, 0.08, 'triangle', 0.06, i * 0.085)); };
     const sfxKeys = () => { ensureAudioCtx(); for (let i = 0; i < 5; i++) playTone(760 + Math.random() * 240, 0.03, 'square', 0.025, i * 0.065); playTone(1760, 0.28, 'sine', 0.06, 0.36); };
+    let fwSoundOn = true;
     const activeFwNodes = new Set();
+
+    function stopActiveFwSounds() {
+      activeFwNodes.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+        try { osc.disconnect(); } catch (_) {}
+      });
+      activeFwNodes.clear();
+    }
+
+    function updateFwSoundUI() {
+      const heroBtn = document.getElementById('fwSoundBtn');
+      const topBtn = document.getElementById('fwTopToggleBtn');
+      const topIcon = document.getElementById('fwTopIcon');
+      const topLabel = document.getElementById('fwTopLabel');
+
+      if (heroBtn) {
+        heroBtn.textContent = fwSoundOn ? '🔊 Firework Noise: ON' : '🔇 Firework Noise: OFF';
+        heroBtn.setAttribute('aria-pressed', String(fwSoundOn));
+        heroBtn.classList.toggle('btn-mint', fwSoundOn);
+        heroBtn.classList.toggle('btn-cream', !fwSoundOn);
+      }
+      if (topBtn && topIcon && topLabel) {
+        topIcon.textContent = fwSoundOn ? '🎆🔊' : '🎆🔇';
+        topLabel.textContent = fwSoundOn ? 'ON' : 'OFF';
+        topBtn.setAttribute('aria-pressed', String(fwSoundOn));
+        topBtn.title = fwSoundOn ? 'Firework noise is ON (click to mute)' : 'Firework noise is OFF (click to unmute)';
+      }
+    }
+
+    function toggleFwSound() {
+      fwSoundOn = !fwSoundOn;
+      updateFwSoundUI();
+      if (!fwSoundOn) {
+        stopActiveFwSounds();
+      } else if (currentStage === 4 && !document.hidden && !pausedForVideo) {
+        ensureAudioCtx();
+        sfxPop(true);
+      }
+    }
+
     const sfxPop = (fromFirework = false) => {
-      if (fromFirework && (currentStage !== 4 || document.hidden || pausedForVideo || !musicOn)) return;
+      if (fromFirework && (currentStage !== 4 || document.hidden || pausedForVideo || !fwSoundOn)) return;
       ensureAudioCtx();
       const osc = playTone(150 + Math.random() * 90, 0.14, 'triangle', 0.065);
       if (fromFirework && osc) {
@@ -1916,43 +1997,53 @@
       }
     };
 
+    document.getElementById('fwSoundBtn').addEventListener('click', toggleFwSound);
+    document.getElementById('fwTopToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFwSound();
+    });
+    updateFwSoundUI();
+
     /*************************************************************************
-     * STAGE 1 INTERACTIVE DOGHOUSE SNOOPY & WOODSTOCK
+     * INTERACTIVE CHARACTER MOVES & STAGE 1 DOGHOUSE SCENE
      *************************************************************************/
     const SNOOPY_MOVES = [
-      { cls: 'action-wave', text: 'Hey human! *wave wave*', sfx: sfxTweet },
-      { cls: 'action-wink', text: `Happy Birthday soon, ${CONFIG.name}!`, sfx: sfxChime },
-      { cls: 'action-laugh', text: 'HEE HEE! Good grief, that tickles!', sfx: sfxLaugh },
-      { cls: 'action-fly', text: 'Flying Ace patrol! Cake incoming!', sfx: sfxPop },
-      { cls: 'action-dance', text: '♪ Happy feet suppertime dance! ♪', sfx: sfxChime },
-      { cls: 'action-mystery', text: 'It was a dark and stormy birthday...', sfx: sfxKeys }
+      { cls: 'action-wave', text: 'Hi Alexandra! Happy Birthday!!', sfx: sfxChime },
+      { cls: 'action-wink', text: '*Wink* Coolest birthday human ever!', sfx: sfxTweet },
+      { cls: 'action-laugh', text: 'HEE HEE! Save me a slice of cake!', sfx: sfxLaugh },
+      { cls: 'action-fly', text: 'World War I Flying Ace reporting in!', sfx: sfxPop },
+      { cls: 'action-dance', text: 'Cue the happy feet jazz dance! ♪', sfx: sfxChime },
+      { cls: 'action-mystery', text: 'Writing Chapter 1: "Best Birthday Ever!"', sfx: sfxKeys }
     ];
 
     const WOODSTOCK_MOVES = [
-      { cls: 'bird-wave', text: '*tiny wing wave hello!*', sfx: sfxTweet },
-      { cls: 'bird-wink', text: '*cheeky birthday wink!*', sfx: sfxTweet },
-      { cls: 'bird-fly', text: 'Wheee! Loop-de-loop above the roof!', sfx: sfxTweet },
-      { cls: 'bird-laugh', text: '|||| ||||! (*bird giggles*)', sfx: sfxLaugh },
-      { cls: 'bird-mystery', text: 'Master Chef Cupcake delivered! 🧁', sfx: sfxChime }
+      { cls: 'bird-wave', text: 'Peep peep! (Happy Birthday!)', sfx: sfxTweet },
+      { cls: 'bird-wink', text: '*Tiny bird wink* Sending hearts!', sfx: sfxChime },
+      { cls: 'bird-fly', text: 'Wheee! Loop-de-loop!', sfx: sfxPop },
+      { cls: 'bird-laugh', text: 'Tee-hee-peep-peep!!', sfx: sfxLaugh },
+      { cls: 'bird-mystery', text: 'Chef Woodstock baked you a cupcake!', sfx: sfxChime }
     ];
 
-    (function wireDoghouse() {
-      const sEl = document.getElementById('dhSnoopy');
-      const bEl = document.getElementById('dhWoodstock');
-      const bubble = document.getElementById('dhBubble');
-      let sIdx = -1, bIdx = -1;
+    (function initStage1Doghouse() {
+      const sEl = document.getElementById('s1Snoopy');
+      const bEl = document.getElementById('s1Bird');
+      const bubble = document.getElementById('s1Bubble');
+      if (!sEl || !bEl || !bubble) return;
+
+      let si = -1;
+      let bi = -1;
 
       const doSnoopy = () => {
-        sIdx = (sIdx + 1) % SNOOPY_MOVES.length;
-        const m = SNOOPY_MOVES[sIdx];
+        si = (si + 1) % SNOOPY_MOVES.length;
+        const m = SNOOPY_MOVES[si];
         sEl.classList.remove(...SNOOPY_MOVES.map(x => x.cls));
-        sEl.querySelectorAll('.p-scarf,.p-sparkle,.p-laugh,.p-notes,.p-typewriter,.p-goggles,.s-eye-wink').forEach(n => n.classList.add('hidden'));
+        sEl.querySelectorAll('.p-scarf,.p-sparkle,.p-laugh,.p-notes,.p-typewriter,.s-eye-wink').forEach(n => n.classList.add('hidden'));
         sEl.querySelector('.s-eye-norm').classList.remove('hidden');
-        void sEl.offsetWidth;
+        void sEl.getBoundingClientRect();
         sEl.classList.add(m.cls);
         if (m.cls === 'action-wink') { sEl.querySelector('.s-eye-norm').classList.add('hidden'); sEl.querySelector('.s-eye-wink').classList.remove('hidden'); sEl.querySelector('.p-sparkle').classList.remove('hidden'); }
         if (m.cls === 'action-laugh') sEl.querySelector('.p-laugh').classList.remove('hidden');
-        if (m.cls === 'action-fly') { sEl.querySelector('.p-scarf').classList.remove('hidden'); sEl.querySelector('.p-goggles').classList.remove('hidden'); }
+        if (m.cls === 'action-fly') sEl.querySelector('.p-scarf').classList.remove('hidden');
         if (m.cls === 'action-dance') sEl.querySelector('.p-notes').classList.remove('hidden');
         if (m.cls === 'action-mystery') sEl.querySelector('.p-typewriter').classList.remove('hidden');
         bubble.textContent = m.text;
@@ -1960,12 +2051,12 @@
       };
 
       const doBird = () => {
-        bIdx = (bIdx + 1) % WOODSTOCK_MOVES.length;
-        const m = WOODSTOCK_MOVES[bIdx];
+        bi = (bi + 1) % WOODSTOCK_MOVES.length;
+        const m = WOODSTOCK_MOVES[bi];
         bEl.classList.remove(...WOODSTOCK_MOVES.map(x => x.cls));
         bEl.querySelectorAll('.p-hat,.p-heart,.p-cupcake,.b-eye-wink').forEach(n => n.classList.add('hidden'));
         bEl.querySelector('.b-eye-norm').classList.remove('hidden');
-        void bEl.offsetWidth;
+        void bEl.getBoundingClientRect();
         bEl.classList.add(m.cls);
         if (m.cls === 'bird-wink') { bEl.querySelector('.b-eye-norm').classList.add('hidden'); bEl.querySelector('.b-eye-wink').classList.remove('hidden'); bEl.querySelector('.p-heart').classList.remove('hidden'); }
         if (m.cls === 'bird-mystery') { bEl.querySelector('.p-hat').classList.remove('hidden'); bEl.querySelector('.p-cupcake').classList.remove('hidden'); }
@@ -2859,11 +2950,7 @@
       if (fwAmbient) { clearInterval(fwAmbient); fwAmbient = null; }
       fwTimeouts.forEach(id => clearTimeout(id));
       fwTimeouts = [];
-      activeFwNodes.forEach(osc => {
-        try { osc.stop(); } catch (_) {}
-        try { osc.disconnect(); } catch (_) {}
-      });
-      activeFwNodes.clear();
+      stopActiveFwSounds();
       fwParticles = [];
       fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
       document.getElementById('volleyFlash').classList.remove('flash');
@@ -2895,7 +2982,7 @@
         fwTimeouts = fwTimeouts.filter(t => t !== toastId);
       }, 2500);
       fwTimeouts.push(flashId, toastId);
-      if (musicOn && !pausedForVideo && !document.hidden) sfxChime();
+      if (fwSoundOn && !pausedForVideo && !document.hidden) sfxChime();
       launchVolley(16);
     });
 
