@@ -1808,6 +1808,7 @@
       gain.connect(audioCtx.destination);
       osc.start(t);
       osc.stop(t + dur + 0.02);
+      return osc;
     }
 
     const jazzChords = [
@@ -1901,7 +1902,19 @@
     const sfxTweet = () => { ensureAudioCtx(); playTone(1240, 0.07, 'triangle', 0.07); playTone(1660, 0.09, 'triangle', 0.06, 0.07); };
     const sfxLaugh = () => { ensureAudioCtx(); [440, 520, 470, 560, 490].forEach((f, i) => playTone(f, 0.08, 'triangle', 0.06, i * 0.085)); };
     const sfxKeys = () => { ensureAudioCtx(); for (let i = 0; i < 5; i++) playTone(760 + Math.random() * 240, 0.03, 'square', 0.025, i * 0.065); playTone(1760, 0.28, 'sine', 0.06, 0.36); };
-    const sfxPop = () => { ensureAudioCtx(); playTone(150 + Math.random() * 90, 0.14, 'triangle', 0.065); };
+    const activeFwNodes = new Set();
+    const sfxPop = (fromFirework = false) => {
+      if (fromFirework && (currentStage !== 4 || document.hidden || pausedForVideo || !musicOn)) return;
+      ensureAudioCtx();
+      const osc = playTone(150 + Math.random() * 90, 0.14, 'triangle', 0.065);
+      if (fromFirework && osc) {
+        activeFwNodes.add(osc);
+        osc.onended = () => {
+          activeFwNodes.delete(osc);
+          try { osc.disconnect(); } catch (_) {}
+        };
+      }
+    };
 
     /*************************************************************************
      * STAGE 1 INTERACTIVE DOGHOUSE SNOOPY & WOODSTOCK
@@ -2099,7 +2112,12 @@
     document.getElementById('openPuzzleBtn').addEventListener('click', () => goToStage(3));
     document.getElementById('playAgainBtn').addEventListener('click', () => initGame());
     document.getElementById('launchFinaleNowBtn').addEventListener('click', () => goToStage(4));
-    document.getElementById('replayBtn').addEventListener('click', () => goToStage(1));
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      musicWanted = false;
+      stopMusic();
+      stopFireworks();
+      goToStage(1);
+    });
 
     /*************************************************************************
      * STAGE 2: BEAGLE BOUNCE (FORGIVING BRICK-BREAKER MINI-GAME)
@@ -2756,21 +2774,25 @@
 
     const fwCanvas = document.getElementById('fireworksCanvas');
     const fwCtx = fwCanvas.getContext('2d');
+    const MAX_FW_PARTICLES = 360;
     let fwParticles = [];
     let fwRaf = null;
     let fwAmbient = null;
+    let fwTimeouts = [];
 
     function resizeFw() {
       fwCanvas.width = window.innerWidth;
       fwCanvas.height = window.innerHeight;
     }
-    window.addEventListener('resize', () => { if (currentStage === 4) resizeFw(); });
+    window.addEventListener('resize', () => { if (currentStage === 4 && !document.hidden) resizeFw(); });
 
     function spawnBurst(x, y, shape = 'circle') {
+      if (currentStage !== 4 || document.hidden) return;
+      if (fwParticles.length > MAX_FW_PARTICLES) return;
       const colors = ['#FFD54F', '#D6382E', '#90CAF9', '#FFAB91', '#8AD19A', '#FFF8E7'];
       const color = colors[Math.floor(Math.random() * colors.length)];
       const count = shape === 'heart' ? 36 : 30;
-      sfxPop();
+      sfxPop(true);
       for (let i = 0; i < count; i++) {
         let vx, vy;
         if (shape === 'heart') {
@@ -2788,17 +2810,20 @@
     }
 
     function launchVolley(count = 16) {
+      if (currentStage !== 4 || document.hidden) return;
       const shapes = ['circle', 'heart', 'ring'];
       for (let i = 0; i < count; i++) {
-        setTimeout(() => {
-          if (currentStage !== 4) return;
+        const id = setTimeout(() => {
+          fwTimeouts = fwTimeouts.filter(t => t !== id);
+          if (currentStage !== 4 || document.hidden) return;
           spawnBurst(fwCanvas.width * (0.08 + Math.random() * 0.84), fwCanvas.height * (0.1 + Math.random() * 0.44), shapes[i % shapes.length]);
         }, i * 140);
+        fwTimeouts.push(id);
       }
     }
 
     function fwLoop() {
-      if (currentStage !== 4) return;
+      if (currentStage !== 4 || document.hidden) { fwRaf = null; return; }
       fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
       for (let i = fwParticles.length - 1; i >= 0; i--) {
         const p = fwParticles[i];
@@ -2818,31 +2843,59 @@
     }
 
     function startFireworks() {
+      stopFireworks();
+      if (currentStage !== 4 || document.hidden) return;
       resizeFw();
-      fwParticles = [];
-      if (fwRaf) cancelAnimationFrame(fwRaf);
       fwLoop();
-      if (fwAmbient) clearInterval(fwAmbient);
       fwAmbient = setInterval(() => {
-        if (currentStage === 4) spawnBurst(fwCanvas.width * (0.12 + Math.random() * 0.76), fwCanvas.height * (0.1 + Math.random() * 0.38));
+        if (currentStage === 4 && !document.hidden) {
+          spawnBurst(fwCanvas.width * (0.12 + Math.random() * 0.76), fwCanvas.height * (0.1 + Math.random() * 0.38));
+        }
       }, 2400);
     }
 
     function stopFireworks() {
       if (fwRaf) { cancelAnimationFrame(fwRaf); fwRaf = null; }
       if (fwAmbient) { clearInterval(fwAmbient); fwAmbient = null; }
+      fwTimeouts.forEach(id => clearTimeout(id));
+      fwTimeouts = [];
+      activeFwNodes.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+        try { osc.disconnect(); } catch (_) {}
+      });
+      activeFwNodes.clear();
       fwParticles = [];
       fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      document.getElementById('volleyFlash').classList.remove('flash');
+      document.getElementById('volleyToast').classList.remove('show');
     }
 
+    // Pause and wipe fireworks when switching tabs or minimizing, resume cleanly on return
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopFireworks();
+      } else if (currentStage === 4) {
+        startFireworks();
+      }
+    });
+    window.addEventListener('pagehide', stopFireworks);
+
     document.getElementById('bigVolleyBtn').addEventListener('click', () => {
+      if (currentStage !== 4 || document.hidden) return;
       const flash = document.getElementById('volleyFlash');
       const toast = document.getElementById('volleyToast');
       flash.classList.add('flash');
       toast.classList.add('show');
-      setTimeout(() => flash.classList.remove('flash'), 650);
-      setTimeout(() => toast.classList.remove('show'), 2500);
-      sfxChime();
+      const flashId = setTimeout(() => {
+        flash.classList.remove('flash');
+        fwTimeouts = fwTimeouts.filter(t => t !== flashId);
+      }, 650);
+      const toastId = setTimeout(() => {
+        toast.classList.remove('show');
+        fwTimeouts = fwTimeouts.filter(t => t !== toastId);
+      }, 2500);
+      fwTimeouts.push(flashId, toastId);
+      if (musicOn && !pausedForVideo && !document.hidden) sfxChime();
       launchVolley(16);
     });
 
